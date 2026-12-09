@@ -53,7 +53,10 @@ definePageMeta({
   <div>
     <!-- Hero -->
     <section
-      class="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center pt-4 md:pt-10"
+      :class="[
+        'grid grid-cols-[minmax(0,1fr)] gap-10 pt-4 md:pt-10',
+        'lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center',
+      ]"
     >
       <div>
         <span class="badge bg-mint text-sm shadow-pop-sm -rotate-2">
@@ -108,7 +111,7 @@ definePageMeta({
               }}</span>
             </span>
           </div>
-          <ul class="grid gap-3 mt-5">
+          <ul class="grid grid-cols-[minmax(0,1fr)] gap-3 mt-5">
             <li
               v-for="row in demo"
               :key="row.key"
@@ -130,13 +133,14 @@ definePageMeta({
                 <span class="block font-bold truncate">{{
                   $t(`landing.demo.items.${row.key}`)
                 }}</span>
-                <span class="block font-display font-bold text-sm">{{
-                  row.price
-                }}</span>
+                <span
+                  class="block font-display font-bold text-sm whitespace-nowrap"
+                  >{{ row.price }}</span
+                >
               </span>
               <span
                 :class="[
-                  'shrink-0 px-3 py-1.5 border-2 border-ink rounded-[10px] text-xs font-extrabold',
+                  'max-[420px]:hidden shrink-0 px-3 py-1.5 border-2 border-ink rounded-[10px] text-xs font-extrabold',
                   row.taken ? 'bg-bg-deep' : 'bg-primary text-white',
                 ]"
               >
