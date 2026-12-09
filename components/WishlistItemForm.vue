@@ -47,6 +47,19 @@ const updateModelFromUrl = async (url: string) => {
   itemLoading.value = false
 }
 
+const previewItem = computed<WishlistItem>(() => ({
+  ...props.item,
+  id: props.item?.id ?? 'preview',
+  name: model.name,
+  description: model.description,
+  picture: model.picture ? [model.picture] : [],
+  price: model.price ? Number(model.price) : undefined,
+  currency: model.currency,
+  link: model.link,
+  level: model.level ? Number(model.level) : undefined,
+  tag: model.tag,
+}))
+
 const submitForm = (data: typeof defaultModel) => {
   const formData = {
     ...data,
@@ -62,7 +75,12 @@ onMounted(() => {
 })
 </script>
 <template>
-  <div>
+  <div class="md:grid md:grid-cols-[1fr_16rem] md:items-start md:gap-6">
+    <WishlistItemPreview
+      class="w-56 mx-auto mb-6 md:w-auto md:mx-0 md:mb-0 md:sticky md:top-12 md:order-last"
+      :item="previewItem"
+      :loading="itemLoading"
+    />
     <Form
       :class="[
         'transition-opacity duration-300',

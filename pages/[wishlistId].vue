@@ -216,6 +216,7 @@ definePageMeta({
       <Modal
         :title="itemToEdit ? 'global.edit' : 'global.add'"
         :open="itemEditOpen"
+        medium
         @close="closeItemEdit()"
       >
         <WishlistItemForm

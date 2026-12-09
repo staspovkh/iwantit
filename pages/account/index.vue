@@ -62,6 +62,8 @@ const toggleSorting = (enable?: boolean) => {
   }
 }
 
+const bookmarklet = computed(() => getBookmarklet(useRequestURL().origin))
+
 definePageMeta({
   keepalive: true,
 })
@@ -128,6 +130,20 @@ definePageMeta({
           @submitted="submitModal($event)"
         />
       </Modal>
+      <section
+        class="max-w-xl mx-auto mt-16 p-5 rounded-xl border border-black/10 text-sm text-center"
+      >
+        <p class="font-bold">{{ $t('bookmarklet.title') }}</p>
+        <p class="mt-2 text-black/60">{{ $t('bookmarklet.hint') }}</p>
+        <a
+          class="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg bg-black text-white cursor-grab"
+          :href="bookmarklet"
+          @click.prevent
+        >
+          <Icon name="ic:outline-bookmark-add" size="18" />
+          {{ $t('bookmarklet.button') }}
+        </a>
+      </section>
     </WishlistLayout>
   </div>
 </template>

@@ -7,6 +7,9 @@ type MetaRecord = Record<string, any>
 
 const bodySchema = z.object({
   url: z.string(),
+  // Page markup sent by the bookmarklet from the user's own browser, for
+  // shops whose pages the server can't fetch (bot protection)
+  html: z.string().max(2_000_000).optional(),
 })
 
 const payloadSchema = z.object({
@@ -55,22 +58,63 @@ const isProduct = (item: MetaRecord) =>
     ? item['@type'].includes('Product')
     : item?.['@type'] === 'Product'
 
-// JSON-LD can be a single object, an array, or an object with @graph
+const isProductGroup = (item: MetaRecord) =>
+  Array.isArray(item?.['@type'])
+    ? item['@type'].includes('ProductGroup')
+    : item?.['@type'] === 'ProductGroup'
+
+// JSON-LD can be a single object, an array, or an object with @graph.
+// A ProductGroup keeps its products in hasVariant; they inherit its brand.
 const flattenLD = (item: unknown): MetaRecord[] => {
   if (Array.isArray(item)) {
     return item.flatMap(flattenLD)
   }
   if (item && typeof item === 'object') {
     const record = item as MetaRecord
-    return [record, ...flattenLD(record['@graph'])]
+    const variants = flattenLD(record.hasVariant).map((variant) => ({
+      ...variant,
+      brand: variant.brand ?? record.brand,
+    }))
+    return [record, ...flattenLD(record['@graph']), ...variants]
   }
   return []
 }
 
+const normalizeUrl = (value: unknown) => {
+  const text = toText(value)
+  if (!text) {
+    return undefined
+  }
+  try {
+    const url = new URL(text)
+    return `${url.host}${url.pathname}`.replace(/\/$/, '')
+  } catch {
+    return undefined
+  }
+}
+
+// Prefer the product that describes the page itself (e.g. the selected
+// variant of a ProductGroup), then any product, then the group.
+const findProduct = (items: MetaRecord[], pageUrl: string) => {
+  const page = normalizeUrl(pageUrl)
+  const products = items.filter(isProduct)
+  return (
+    products.find((item) =>
+      [item['@id'], item.url, item.offers?.url, item.offers?.[0]?.url].some(
+        (value) => page && normalizeUrl(value) === page,
+      ),
+    ) ??
+    products[0] ??
+    items.find(isProductGroup)
+  )
+}
+
 const getMetaContent = (html: HTMLElement, property: string) => {
-  return html
-    .querySelector(`meta[property="${property}"]`)
+  const content = html
+    .querySelector(`meta[property="${property}"], meta[name="${property}"]`)
     ?.getAttribute('content')
+    ?.trim()
+  return content || undefined
 }
 
 const getItemProp = (html: HTMLElement, property: string) => {
@@ -93,8 +137,12 @@ const getDescription = (html: HTMLElement, data?: MetaRecord) => {
     data?.description ?? getMetaContent(html, 'og:description'),
   )
   if (description) {
-    const match = RegExp(/([^.!?]*[.!?]){1,3}/).exec(description)
-    return match ? match[0].trim() : description.trim()
+    // First three sentences; a dot inside a word (allo.ua, 3.5) is not an end
+    return description
+      .split(/(?<=[.!?])\s+/)
+      .slice(0, 3)
+      .join(' ')
+      .trim()
   }
 
   return undefined
@@ -113,6 +161,7 @@ const getPrice = (html: HTMLElement, data?: MetaRecord) => {
   const price =
     data?.offers?.[0]?.price ??
     data?.offers?.price ??
+    data?.offers?.lowPrice ??
     getMetaContent(html, 'product:price:amount') ??
     getMetaContent(html, 'product:price') ??
     getMetaContent(html, 'og:price:amount') ??
@@ -143,14 +192,16 @@ const getBrand = (html: HTMLElement, data?: MetaRecord) => {
   )
 }
 
-const parsePageHTML = (result: string) => {
+const parsePageHTML = (result: string, url: string) => {
   const html = parse(result, {
     parseNoneClosedTags: true,
   })
-  const data = html
-    .querySelectorAll('script[type="application/ld+json"]')
-    .flatMap((el) => flattenLD(jsonParse(el.innerHTML)))
-    .find(isProduct)
+  const data = findProduct(
+    html
+      .querySelectorAll('script[type="application/ld+json"]')
+      .flatMap((el) => flattenLD(jsonParse(el.innerHTML))),
+    url,
+  )
 
   const image = getImage(html, data)
 
@@ -174,16 +225,18 @@ const fetchPageHTML = async (url: string) => {
 }
 
 export default defineEventHandler(async (event) => {
-  const { url } = await readValidatedBody(event, bodySchema.parse)
+  const { url, html } = await readValidatedBody(event, bodySchema.parse)
 
-  // Try a plain fetch first, then a headless browser for JS-rendered pages
+  // Use the markup we were given; otherwise try a plain fetch first, then a
+  // headless browser for JS-rendered pages
   const renderPage = (url: string) => renderPageHTML(event, url)
-  for (const handler of [fetchPageHTML, renderPage]) {
+  const handlers = html ? [async () => html] : [fetchPageHTML, renderPage]
+  for (const handler of handlers) {
     const result = await handler(url)
     if (!result) {
       continue
     }
-    const payload = parsePageHTML(result)
+    const payload = parsePageHTML(result, url)
     if (Object.values(payload).some((value) => value !== undefined)) {
       return {
         ok: true,

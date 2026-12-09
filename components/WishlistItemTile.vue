@@ -12,6 +12,7 @@ defineProps<{
   item: WishlistItem
   actions?: boolean
   preload?: boolean
+  preview?: boolean
 }>()
 
 const { checkReservation } = useReservation()
@@ -64,7 +65,7 @@ const closeDetails = () => {
     <p v-if="item.price" class="mt-1 font-bold">
       {{ Number(item.price) }} {{ item.currency }}
     </p>
-    <div class="grid grid-flow-col auto-cols-fr gap-3 mt-2">
+    <div v-if="!preview" class="grid grid-flow-col auto-cols-fr gap-3 mt-2">
       <Action
         v-if="!item.reserve && !item.completed"
         button
@@ -89,6 +90,7 @@ const closeDetails = () => {
       </Action>
     </div>
     <WishlistItemModal
+      v-if="!preview"
       :item="item"
       :open="showDetails"
       :actions="actions"
