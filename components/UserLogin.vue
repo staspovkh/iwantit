@@ -9,6 +9,7 @@ const { user, login, logout } = useUser()
       <Action
         icon="ic:outline-logout"
         :title="$t('account.logout')"
+        :aria-label="$t('account.logout')"
         @click="logout()"
       />
     </template>
@@ -21,11 +22,9 @@ const { user, login, logout } = useUser()
         size="small"
         @success="login($event.credential)"
       />
-      <Action
-        icon="ic:outline-login"
-        :title="$t('account.login')"
-        @click="login()"
-      />
+      <Action button small icon="ic:outline-login" @click="login()">
+        {{ $t('account.login') }}
+      </Action>
     </template>
   </div>
 </template>

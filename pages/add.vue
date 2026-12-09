@@ -85,7 +85,11 @@ definePageMeta({
         <p v-if="failed" class="mb-6 text-red-600">
           {{ $t('bookmarklet.saveError') }}
         </p>
-        <WishlistItemForm :item="item" @submitted="submit($event)" />
+        <WishlistItemForm
+          :item="item"
+          :submitting="itemLoading"
+          @submitted="submit($event)"
+        />
       </template>
     </div>
   </WishlistLayout>

@@ -2,12 +2,16 @@
 defineProps<{ loading?: boolean }>()
 </script>
 <template>
+  <!-- Small, non-blocking indicator: the page stays visible and usable -->
   <div
     v-if="loading"
-    class="fixed inset-0 z-40 flex items-center justify-center backdrop-blur-xs"
+    :class="[
+      'fixed z-50 top-4 left-1/2 -translate-x-1/2 flex items-center',
+      'gap-2 px-3 py-1.5 rounded-full bg-white shadow-lg text-sm',
+    ]"
+    role="status"
   >
-    <span class="animate-spin origin-[100%_50%]">
-      <Icon name="ic:outline-switch-access-shortcut" />
-    </span>
+    <Icon name="ic:baseline-autorenew" class="animate-spin" size="18" />
+    <span>{{ $t('global.loading') }}</span>
   </div>
 </template>

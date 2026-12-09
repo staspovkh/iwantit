@@ -33,7 +33,7 @@ const errors = computed(
 )
 
 const keys = computed(() => Object.keys(props.model))
-const fields = computed(() =>
+const allFields = computed(() =>
   keys.value
     .map((name) => ({
       ...fieldDefinitions[name],
@@ -50,9 +50,16 @@ const fields = computed(() =>
     }))
     .filter((field) => field.name),
 )
+// Fields listed in `more` go under a collapsible "More details" section
+const fields = computed(() =>
+  allFields.value.filter((field) => !props.more?.includes(field.name)),
+)
+const moreFields = computed(() =>
+  allFields.value.filter((field) => props.more?.includes(field.name)),
+)
 
 const ready = computed(() =>
-  fields.value.every(
+  allFields.value.every(
     (field) =>
       (!field.required || values.value[field.name]) &&
       !errors.value[field.name],
@@ -146,14 +153,50 @@ defineExpose({
     >
       <template #action><slot :name="`${field.name}-action`" /></template>
     </FormField>
-    <Action
+    <details v-if="moreFields.length" class="group mb-6">
+      <summary
+        :class="[
+          'flex items-center gap-2 mb-6 font-bold',
+          'cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden',
+        ]"
+      >
+        <Icon
+          name="ic:baseline-keyboard-arrow-down"
+          class="transition-transform group-open:rotate-180"
+        />
+        {{ $t('forms.more') }}
+      </summary>
+      <FormField
+        v-for="field in moreFields"
+        :key="field.name"
+        v-bind="field"
+        ref="fieldRef"
+        class="mb-6"
+      >
+        <template #action><slot :name="`${field.name}-action`" /></template>
+      </FormField>
+    </details>
+    <div
       v-if="buttonLabel"
-      button
-      type="submit"
-      :disabled="!ready || submitting"
+      :class="{
+        'sticky bottom-0 z-10 -mx-4 -mb-4 px-4 py-3 bg-white border-t':
+          stickyButton,
+      }"
     >
-      {{ $t(buttonLabel) }}
-    </Action>
+      <Action
+        button
+        type="submit"
+        :class="{ 'w-full': stickyButton }"
+        :disabled="!ready || submitting"
+      >
+        <Icon
+          v-if="submitting"
+          name="ic:baseline-autorenew"
+          class="animate-spin"
+        />
+        {{ $t(buttonLabel) }}
+      </Action>
+    </div>
     <slot />
   </form>
 </template>

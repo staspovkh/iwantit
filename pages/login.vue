@@ -1,8 +1,10 @@
 <script setup lang="ts">
 const { user } = useUser()
+const { t } = useI18n()
+
+useSeoMeta({ title: t('account.login') })
 
 definePageMeta({
-  keepalive: true,
   middleware: defineNuxtRouteMiddleware(async () => {
     const { user } = useUser()
     if (user.value) {
@@ -20,9 +22,11 @@ watch(user, () => {
 })
 </script>
 <template>
-  <div>
+  <div class="max-w-sm mx-auto tile p-8 text-center">
+    <h1 class="text-2xl font-serif font-bold">{{ $t('login.title') }}</h1>
+    <p class="mt-3 text-sm text-black/60">{{ $t('login.text') }}</p>
     <ClientOnly>
-      <UserLogin v-if="!user" class="justify-center" />
+      <LoginButton class="w-full mt-6" />
     </ClientOnly>
   </div>
 </template>

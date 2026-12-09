@@ -21,6 +21,12 @@
     @apply border-black/10;
   }
 
+  html {
+    /* Keep room for the scrollbar so locking scroll under a modal doesn't
+       shift the page sideways */
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply min-h-screen transition-all;
     @apply bg-sky-100 bg-gradient-to-b from-sky-100 to-orange-100 text-main;

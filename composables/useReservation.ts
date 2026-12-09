@@ -2,6 +2,8 @@ import type { WishlistItem } from '~/types/entities'
 
 export function useReservation() {
   const { user, guestId } = useUser()
+  const { t } = useI18n()
+  const toast = useToast()
   const reservations = useCookie<string[]>('reservations', {
     default: () => [],
     watch: 'shallow',
@@ -29,7 +31,10 @@ export function useReservation() {
         result = payload?.[0] as WishlistItem
       }
     } catch {
-      // Handle error if needed
+      /* handled below */
+    }
+    if (!result) {
+      toast.error(t('errors.save'))
     }
     if (result) {
       reservations.value = [...reservations.value, id]
@@ -52,7 +57,10 @@ export function useReservation() {
         result = payload?.[0] as WishlistItem
       }
     } catch {
-      // Handle error if needed
+      /* handled below */
+    }
+    if (!result) {
+      toast.error(t('errors.save'))
     }
     if (result) {
       reservations.value = reservations.value.filter(

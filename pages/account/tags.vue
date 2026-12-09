@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import type { WishlistTag } from '~/types/entities'
 
+const { t } = useI18n()
+const toast = useToast()
+const { confirm } = useConfirm()
 const { user } = useUser()
 const { loading, tags, getTags, addTag, removeTag, sortTags } = useTags()
 
+const loaded = ref(false)
 const modalOpen = ref(false)
 const tagToEdit = ref<WishlistTag | undefined>()
 
@@ -18,71 +22,102 @@ const closeModal = () => {
 }
 
 const submitModal = async (item: Partial<WishlistTag>) => {
-  await addTag({
+  const ok = await addTag({
     ...item,
     id: tagToEdit.value?.id,
   })
-  closeModal()
+  if (ok) {
+    toast.success(t('toast.saved'))
+    closeModal()
+  }
 }
 
-watch(user, () => getTags())
+const confirmRemove = async (tag: WishlistTag) => {
+  if (
+    await confirm({
+      title: t('confirm.removeTitle', { name: tag.name ?? '' }),
+      message: t('confirm.removeTagText'),
+      confirmLabel: t('global.remove'),
+      danger: true,
+    })
+  ) {
+    if (await removeTag(tag.id)) {
+      toast.success(t('toast.removed'))
+    }
+  }
+}
+
+const load = async () => {
+  await getTags()
+  loaded.value = true
+}
+watch(user, () => load())
 onMounted(() => {
-  getTags()
+  load()
 })
 
 const sortingMode = ref(false)
 const sortingEl = ref<HTMLElement | null>(null)
 const sortingItems = ref<WishlistTag[]>([])
 
-const toggleSorting = (enable?: boolean) => {
-  if (enable ?? !sortingMode.value) {
-    sortingItems.value = [...(tags.value ?? [])]
-    sortingMode.value = true
-    if (sortingItems.value.length) {
-      nextTick(() => {
-        useSortable(sortingEl, sortingItems, {
-          ghostClass: 'opacity-50',
-          chosenClass: '',
-          animation: 300,
-        })
-      })
-    }
-  } else {
-    sortTags(sortingItems.value)
+const startSorting = () => {
+  sortingItems.value = [...(tags.value ?? [])]
+  sortingMode.value = true
+  if (sortingItems.value.length) {
     nextTick(() => {
-      sortingMode.value = false
-      sortingItems.value = []
+      useSortable(sortingEl, sortingItems, {
+        ghostClass: 'opacity-50',
+        chosenClass: '',
+        animation: 300,
+        delay: 200,
+        delayOnTouchOnly: true,
+      })
     })
   }
 }
+const finishSorting = async (save: boolean) => {
+  if (save) {
+    await sortTags(sortingItems.value)
+  }
+  nextTick(() => {
+    sortingMode.value = false
+    sortingItems.value = []
+  })
+}
+
+useSeoMeta({ title: t('account.tags.title') })
 </script>
 <template>
   <div>
     <WishlistLayout
       v-if="user"
       :title="$t('account.tags.title')"
-      :loading="loading"
+      :loading="loading && loaded"
     >
-      <template #actions>
-        <Action
-          :class="[
-            'rounded-sm',
-            {
-              'bg-black text-white hover:bg-blue-500 hover:text-white':
-                sortingMode,
-            },
-          ]"
-          :disabled="tags.length < 2"
-          icon="ic:outline-repeat"
-          :title="$t('tags.sort')"
-          @click="toggleSorting()"
+      <template v-if="!sortingMode && tags.length" #actions>
+        <ToolbarAction
+          v-if="tags.length > 1"
+          icon="ic:baseline-swap-vert"
+          :label="$t('global.sort')"
+          @click="startSorting()"
         />
-        <Action
-          icon="ic:outline-plus"
-          :title="$t('tags.add')"
-          @click="openModal()"
-        />
+        <Action button small icon="ic:outline-plus" @click="openModal()">
+          {{ $t('tags.add') }}
+        </Action>
       </template>
+      <SortingBar
+        v-if="sortingMode"
+        @done="finishSorting(true)"
+        @cancel="finishSorting(false)"
+      />
+      <EmptyState
+        v-if="loaded && !tags.length"
+        icon="ic:outline-sell"
+        :title="$t('empty.tags.title')"
+        :text="$t('empty.tags.text')"
+        :action-label="$t('empty.tags.action')"
+        @action="openModal()"
+      />
       <ul
         v-if="tags.length"
         ref="sortingEl"
@@ -94,29 +129,33 @@ const toggleSorting = (enable?: boolean) => {
           :class="[
             'tile flex items-center justify-between gap-1 font-bold',
             {
-              'cursor-pointer': sortingMode,
+              'cursor-grab': sortingMode,
             },
           ]"
         >
           <span class="mr-auto pl-1 pr-2">{{ tag.name }}</span>
-          <Action
-            icon="ic:outline-delete-forever"
-            :title="$t('tags.remove')"
-            :disabled="sortingMode"
-            @click="!sortingMode && removeTag(tag.id)"
-          />
-          <Action
-            icon="ic:outline-edit"
-            :title="$t('tags.edit')"
-            :disabled="sortingMode"
-            @click="!sortingMode && openModal(tag)"
-          />
+          <template v-if="!sortingMode">
+            <Action
+              class="p-2"
+              icon="ic:outline-edit"
+              :title="$t('tags.edit')"
+              :aria-label="$t('tags.edit')"
+              @click="openModal(tag)"
+            />
+            <Action
+              class="p-2 text-error"
+              icon="ic:outline-delete-forever"
+              :title="$t('tags.remove')"
+              :aria-label="$t('tags.remove')"
+              @click="confirmRemove(tag)"
+            />
+          </template>
         </li>
       </ul>
       <Modal
         :title="tagToEdit ? 'tags.edit' : 'tags.add'"
         :open="modalOpen"
-        @close="modalOpen = false"
+        @close="closeModal()"
       >
         <WishlistTagForm :tag="tagToEdit" @submitted="submitModal($event)" />
       </Modal>

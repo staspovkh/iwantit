@@ -124,13 +124,51 @@ const getItemProp = (html: HTMLElement, property: string) => {
   return itemProp?.getAttribute('content') ?? itemProp?.textContent
 }
 
-const getName = (html: HTMLElement, data?: MetaRecord) => {
-  return toText(
+const simplify = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/^www\./, '')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+
+// "That's Not My Giraffe | BritishBook" → "That's Not My Giraffe": drop a
+// trailing part after | – — - when it is the shop's name or domain
+const stripShopName = (name: string, html: HTMLElement, url: string) => {
+  let host = ''
+  try {
+    host = new URL(url).hostname
+  } catch {
+    /* empty */
+  }
+  const shopNames = [
+    getMetaContent(html, 'og:site_name'),
+    host,
+    host.split('.').slice(-2, -1)[0],
+  ]
+    .filter((value): value is string => Boolean(value))
+    .map(simplify)
+    .filter((value) => value.length > 2)
+
+  const match = /^(.+?)\s+[|–—-]\s+([^|–—]+)$/.exec(name)
+  if (match) {
+    const suffix = simplify(match[2]!)
+    if (
+      suffix &&
+      shopNames.some((shop) => suffix.includes(shop) || shop.includes(suffix))
+    ) {
+      return match[1]!.trim()
+    }
+  }
+  return name
+}
+
+const getName = (html: HTMLElement, url: string, data?: MetaRecord) => {
+  const name = toText(
     data?.name ??
       data?.title ??
       getMetaContent(html, 'og:title') ??
       getItemProp(html, 'name'),
   )
+  return name ? stripShopName(name, html, url) : undefined
 }
 const getDescription = (html: HTMLElement, data?: MetaRecord) => {
   const description = toText(
@@ -206,7 +244,7 @@ const parsePageHTML = (result: string, url: string) => {
   const image = getImage(html, data)
 
   return payloadSchema.parse({
-    name: getName(html, data),
+    name: getName(html, url, data),
     description: getDescription(html, data),
     picture: image ? [image] : undefined,
     price: getPrice(html, data),

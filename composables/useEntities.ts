@@ -6,10 +6,12 @@ export function useEntities<T extends { id: string; order?: number | null }>(
   options?: {
     key?: string
     children?: string[]
-    callback?: (_force?: boolean) => Promise<void>
+    callback?: (_force?: boolean) => Promise<unknown>
   },
 ) {
   const { user } = useUser()
+  const { t } = useI18n()
+  const toast = useToast()
 
   const loading = ref(false)
   const entities = useState<T[]>(
@@ -41,7 +43,7 @@ export function useEntities<T extends { id: string; order?: number | null }>(
             entities.value = payload as T[]
           }
         } catch {
-          // Handle error if needed
+          toast.error(t('errors.load'))
         }
       } else if (options?.callback) {
         await options.callback(force)
@@ -64,8 +66,10 @@ export function useEntities<T extends { id: string; order?: number | null }>(
     }
   }
 
+  // Resolves to true when saved (or there was nothing to save), so a form
+  // is closed only after a successful save
   const add = async (entity: Partial<T>, force?: boolean) => {
-    let success = false
+    let success = true
     const body = getEntityNewData(
       entity,
       entity.id ? entities.value?.find((e) => e.id === entity.id) : undefined,
@@ -82,31 +86,48 @@ export function useEntities<T extends { id: string; order?: number | null }>(
           if (force) {
             await get(true)
           }
-          success = true
+        } else {
+          success = false
         }
       } catch {
         success = false
       }
       loading.value = false
+      if (!success) {
+        toast.error(t('errors.save'))
+      }
     }
     return success
   }
 
   const remove = async (id: string, force?: boolean) => {
     loading.value = true
-    const result = await removeEntity(id, type)
-    if (result.ok) {
+    let success = false
+    try {
+      const result = await removeEntity(id, type)
+      success = Boolean(result.ok)
+    } catch {
+      success = false
+    }
+    if (success) {
       entities.value = entities.value.filter((entity) => entity.id !== id)
       if (force) {
         await get(true)
       }
+    } else {
+      toast.error(t('errors.remove'))
     }
     loading.value = false
+    return success
   }
 
   const sort = async (sortedEntities: T[], wait = false) => {
     loading.value = wait
-    await sortEntities(entities, sortedEntities, type)
+    try {
+      await sortEntities(entities, sortedEntities, type)
+    } catch {
+      toast.error(t('errors.save'))
+    }
     loading.value = false
   }
 

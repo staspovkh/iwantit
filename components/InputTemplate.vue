@@ -31,7 +31,7 @@ const inputClassName = computed(() => [
     <div v-if="error && errorMessage" class="mt-2 font-bold text-error">
       {{ errorMessage }}
     </div>
-    <div v-if="caption" class="mt-2 font-bold text-black/60">
+    <div v-if="caption" class="mt-2 text-sm text-black/60">
       {{ $t(caption) }}
     </div>
     <slot />

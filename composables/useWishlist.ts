@@ -16,21 +16,28 @@ export function useWishlist(wishlistIdOrSlug: string) {
     () => null,
   )
   const wishlistLoading = ref(false)
+  const { t } = useI18n()
 
+  // Resolves to whether the list exists and the viewer may see it
   const getWishlist = async (force?: boolean) => {
     if (!wishlist.value || force) {
       wishlistLoading.value = true
-      const { payload } = await $fetch(`/api/wishlist`, {
-        method: 'POST',
-        body: {
-          id: wishlistIdOrSlug,
-        },
-      })
-      if (payload) {
-        wishlist.value = payload
+      try {
+        const { payload } = await $fetch(`/api/wishlist`, {
+          method: 'POST',
+          body: {
+            id: wishlistIdOrSlug,
+          },
+        })
+        if (payload) {
+          wishlist.value = payload
+        }
+      } catch {
+        /* treated as not found */
       }
       wishlistLoading.value = false
     }
+    return Boolean(wishlist.value)
   }
 
   const {
@@ -65,7 +72,7 @@ export function useWishlist(wishlistIdOrSlug: string) {
   )
 
   const addItem = async (item: Partial<WishlistItem>) => {
-    await addItemEntity({ ...item, wishlist: wishlist.value?.id })
+    return addItemEntity({ ...item, wishlist: wishlist.value?.id })
   }
 
   const categoryId = ref<string | undefined>()
@@ -73,7 +80,7 @@ export function useWishlist(wishlistIdOrSlug: string) {
     [
       {
         id: undefined,
-        name: 'All',
+        name: t('wishlist.all'),
       },
       ...(wishlist.value?.tag
         ?.filter((tag) =>
@@ -116,6 +123,7 @@ export function useWishlist(wishlistIdOrSlug: string) {
     if (updatedItem) {
       updateItemEntity(updatedItem)
     }
+    return Boolean(updatedItem)
   }
 
   const removeItemReservation = async (item: WishlistItem) => {
@@ -123,10 +131,14 @@ export function useWishlist(wishlistIdOrSlug: string) {
     if (updatedItem) {
       updateItemEntity(updatedItem)
     }
+    return Boolean(updatedItem)
   }
 
-  const processItemCompletion = async (item: WishlistItem, completed?: boolean) => {
-    await addItem({
+  const processItemCompletion = async (
+    item: WishlistItem,
+    completed?: boolean,
+  ) => {
+    return addItem({
       ...item,
       completed: Boolean(completed),
     })
@@ -145,5 +157,6 @@ export function useWishlist(wishlistIdOrSlug: string) {
     processItemCompletion,
     sortItems,
     selectCategory,
+    categoryId: computed(() => categoryId.value),
   }
 }

@@ -122,6 +122,7 @@ defineExpose({
           :placeholder="placeholder ? $t(placeholder) : undefined"
           :minlength="minlength"
           :maxlength="maxlength"
+          :inputmode="inputmode"
           :min="min"
           :max="max"
           @change="onChange"

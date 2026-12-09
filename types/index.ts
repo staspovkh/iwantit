@@ -45,6 +45,7 @@ export interface InputTemplate {
 export interface InputText extends InputTemplate {
   value?: string
   placeholder?: string
+  inputmode?: 'text' | 'decimal' | 'numeric' | 'url' | 'email'
 }
 
 export interface InputCheckbox extends InputTemplate {
@@ -75,4 +76,13 @@ export interface Form {
   id?: string
   buttonLabel?: string
   submitting?: boolean
+  more?: string[]
+  stickyButton?: boolean
+}
+
+export type ActionMenuItem = {
+  label: string
+  icon?: string
+  danger?: boolean
+  handler: () => void
 }

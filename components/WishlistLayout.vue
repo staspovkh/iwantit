@@ -8,22 +8,30 @@ defineProps<{
   <div>
     <div
       :class="[
-        'mb-10',
+        'mb-8 md:mb-10',
         {
-          'grid gap-6 md:grid-cols-[1fr_auto_1fr] md:before:block':
+          'grid gap-4 md:gap-6 md:grid-cols-[1fr_auto_1fr] md:before:block':
             $slots['actions'],
         },
       ]"
     >
-      <h1
-        v-if="title"
-        class="text-center text-2xl font-serif font-bold tracking-wide"
-      >
-        {{ title }}
-      </h1>
+      <div class="text-center">
+        <h1
+          v-if="title"
+          class="text-2xl font-serif font-bold tracking-wide break-words"
+        >
+          {{ title }}
+        </h1>
+        <div
+          v-if="$slots['meta']"
+          class="flex flex-wrap items-center justify-center gap-2 mt-2"
+        >
+          <slot name="meta" />
+        </div>
+      </div>
       <div
         v-if="$slots['actions']"
-        class="flex gap-2 items-center justify-center md:justify-end"
+        class="flex flex-wrap gap-1 items-center justify-center md:justify-end"
       >
         <slot name="actions" />
       </div>
@@ -31,7 +39,10 @@ defineProps<{
     <div
       v-if="$slots['grid']"
       id="grid"
-      class="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-x-4 gap-y-10"
+      :class="[
+        'grid grid-cols-2 gap-x-3 gap-y-8',
+        'sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] md:gap-x-4 md:gap-y-10',
+      ]"
     >
       <slot name="grid" />
     </div>

@@ -6,14 +6,15 @@ defineProps<{ user: User }>()
 <template>
   <Action
     :to="`/account`"
-    class="grid grid-cols-[1.5rem_1fr] items-center gap-2"
+    class="flex items-center gap-2"
+    :aria-label="user.name || user.email"
   >
     <Image
-      class="w-6 h-6 rounded-full bg-amber-100"
+      class="w-6 h-6 shrink-0 rounded-full bg-amber-100"
       :src="user.picture"
       sizes="sm:24"
     />
-    <span class="font-semibold text-base/normal">
+    <span class="hidden sm:inline font-semibold text-base/normal">
       {{ user.name || user.email }}
     </span>
   </Action>

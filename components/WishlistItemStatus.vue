@@ -23,7 +23,7 @@ const { checkReservation } = useReservation()
     {{
       $t(
         item.completed
-          ? 'global.completed'
+          ? 'item.completedBadge'
           : checkReservation(item.id)
             ? 'global.reserved_by_me'
             : 'global.reserved',
