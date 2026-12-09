@@ -27,6 +27,46 @@ const jsonParse = (data: string, fallback = {}) => {
   }
 }
 
+const toText = (value: unknown): string | undefined => {
+  if (typeof value === 'string') {
+    return value.trim() || undefined
+  }
+  if (typeof value === 'number') {
+    return String(value)
+  }
+  if (Array.isArray(value)) {
+    return toText(value[0])
+  }
+  if (value && typeof value === 'object') {
+    const record = value as MetaRecord
+    return toText(record.url ?? record.name ?? record['@value'])
+  }
+  return undefined
+}
+
+const toPrice = (value: unknown): number | undefined => {
+  const text = toText(value)?.replace(/\s/g, '').replace(',', '.')
+  const price = text ? Number(text) : NaN
+  return Number.isFinite(price) ? price : undefined
+}
+
+const isProduct = (item: MetaRecord) =>
+  Array.isArray(item?.['@type'])
+    ? item['@type'].includes('Product')
+    : item?.['@type'] === 'Product'
+
+// JSON-LD can be a single object, an array, or an object with @graph
+const flattenLD = (item: unknown): MetaRecord[] => {
+  if (Array.isArray(item)) {
+    return item.flatMap(flattenLD)
+  }
+  if (item && typeof item === 'object') {
+    const record = item as MetaRecord
+    return [record, ...flattenLD(record['@graph'])]
+  }
+  return []
+}
+
 const getMetaContent = (html: HTMLElement, property: string) => {
   return html
     .querySelector(`meta[property="${property}"]`)
@@ -41,17 +81,18 @@ const getItemProp = (html: HTMLElement, property: string) => {
 }
 
 const getName = (html: HTMLElement, data?: MetaRecord) => {
-  return (
+  return toText(
     data?.name ??
-    data?.title ??
-    getMetaContent(html, 'og:title') ??
-    getItemProp(html, 'name')
+      data?.title ??
+      getMetaContent(html, 'og:title') ??
+      getItemProp(html, 'name'),
   )
 }
 const getDescription = (html: HTMLElement, data?: MetaRecord) => {
-  const description =
-    data?.description ?? getMetaContent(html, 'og:description')
-  if (typeof description === 'string') {
+  const description = toText(
+    data?.description ?? getMetaContent(html, 'og:description'),
+  )
+  if (description) {
     const match = RegExp(/([^.!?]*[.!?]){1,3}/).exec(description)
     return match ? match[0].trim() : description.trim()
   }
@@ -59,13 +100,13 @@ const getDescription = (html: HTMLElement, data?: MetaRecord) => {
   return undefined
 }
 const getImage = (html: HTMLElement, data?: MetaRecord) => {
-  return (
+  return toText(
     getMetaContent(html, 'og:image') ??
-    getMetaContent(html, 'twitter:image') ??
-    getMetaContent(html, 'image') ??
-    data?.image ??
-    data?.thumbnailUrl ??
-    getItemProp(html, 'image')
+      getMetaContent(html, 'twitter:image') ??
+      getMetaContent(html, 'image') ??
+      data?.image ??
+      data?.thumbnailUrl ??
+      getItemProp(html, 'image'),
   )
 }
 const getPrice = (html: HTMLElement, data?: MetaRecord) => {
@@ -77,43 +118,39 @@ const getPrice = (html: HTMLElement, data?: MetaRecord) => {
     getMetaContent(html, 'og:price:amount') ??
     getMetaContent(html, 'og:price') ??
     getItemProp(html, 'price')
-  return price ? Number(price) : undefined
+  return toPrice(price)
 }
 const getCurrency = (html: HTMLElement, data?: MetaRecord) => {
-  return (
+  return toText(
     data?.offers?.[0]?.priceCurrency ??
-    data?.offers?.priceCurrency ??
-    getMetaContent(html, 'product:price:currency') ??
-    getMetaContent(html, 'product:currency') ??
-    getMetaContent(html, 'og:price:currency') ??
-    getMetaContent(html, 'og:currency') ??
-    getItemProp(html, 'priceCurrency')
+      data?.offers?.priceCurrency ??
+      getMetaContent(html, 'product:price:currency') ??
+      getMetaContent(html, 'product:currency') ??
+      getMetaContent(html, 'og:price:currency') ??
+      getMetaContent(html, 'og:currency') ??
+      getItemProp(html, 'priceCurrency'),
   )
 }
 const getBrand = (html: HTMLElement, data?: MetaRecord) => {
-  return (
+  return toText(
     data?.brand?.name ??
-    data?.brand ??
-    getMetaContent(html, 'product:brand') ??
-    getMetaContent(html, 'og:brand') ??
-    getMetaContent(html, 'twitter:brand') ??
-    getMetaContent(html, 'brand') ??
-    getItemProp(html, 'brand')
+      data?.brand ??
+      getMetaContent(html, 'product:brand') ??
+      getMetaContent(html, 'og:brand') ??
+      getMetaContent(html, 'twitter:brand') ??
+      getMetaContent(html, 'brand') ??
+      getItemProp(html, 'brand'),
   )
 }
 
-const parsePageHTML = (result?: string) => {
-  const html = parse(result ?? '', {
+const parsePageHTML = (result: string) => {
+  const html = parse(result, {
     parseNoneClosedTags: true,
   })
   const data = html
     .querySelectorAll('script[type="application/ld+json"]')
-    ?.map((el) => jsonParse(el.innerHTML))
-    .find((item) =>
-      Array.isArray(item['@type'])
-        ? item['@type'].includes('Product')
-        : item['@type'] === 'Product',
-    )
+    .flatMap((el) => flattenLD(jsonParse(el.innerHTML)))
+    .find(isProduct)
 
   const image = getImage(html, data)
 
@@ -128,13 +165,12 @@ const parsePageHTML = (result?: string) => {
 }
 
 const fetchPageHTML = async (url: string) => {
-  let result
   try {
-    result = await $fetch(url)
+    const result = await $fetch<unknown>(url, { responseType: 'text' })
+    return typeof result === 'string' ? result : undefined
   } catch {
-    //
+    return undefined
   }
-  return result as string | undefined
 }
 
 const scrapPageHTML = async (url: string) => {
@@ -144,7 +180,7 @@ const scrapPageHTML = async (url: string) => {
     const result = await page.content()
     return result
   } catch (err) {
-    console.error('Hub browser failed, falling back to fetch', err)
+    console.error('Hub browser failed to load the page', err)
   }
 
   return undefined
@@ -153,20 +189,17 @@ const scrapPageHTML = async (url: string) => {
 export default defineEventHandler(async (event) => {
   const { url } = await readValidatedBody(event, bodySchema.parse)
 
-  const handlers = [fetchPageHTML, scrapPageHTML]
-
-  while (handlers.length) {
-    const handler = handlers.shift()
-    if (handler) {
-      const result = await handler(url)
-      const payload = parsePageHTML(result)
-
-      if (Object.values(payload).some((value) => value)) {
-        return {
-          ok: true,
-          payload,
-          result,
-        }
+  // Try a plain fetch first, then a headless browser for JS-rendered pages
+  for (const handler of [fetchPageHTML, scrapPageHTML]) {
+    const result = await handler(url)
+    if (!result) {
+      continue
+    }
+    const payload = parsePageHTML(result)
+    if (Object.values(payload).some((value) => value !== undefined)) {
+      return {
+        ok: true,
+        payload,
       }
     }
   }
