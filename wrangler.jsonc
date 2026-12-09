@@ -4,6 +4,9 @@
   "main": ".output/server/index.mjs",
   "compatibility_date": "2025-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Custom domain. The iwantit.com.ua zone must be in the same Cloudflare
+  // account; wrangler creates the DNS record and certificate on deploy.
+  "routes": [{ "pattern": "iwantit.com.ua", "custom_domain": true }],
   "assets": {
     "directory": ".output/public",
     "binding": "ASSETS"
