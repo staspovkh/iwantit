@@ -11,7 +11,7 @@
     "docker:build": "docker build -t iwantit .",
     "docker:run": "docker run iwantit",
     "docker:stop": "docker stop iwantit",
-    "supabase:types": "npx supabase gen types --lang=typescript --project-id zgwgumfxsmuuhfjpltsr > types/database.types.ts"
+    "supabase:types": "npx supabase gen types --lang=typescript --project-id tbzwihzocmryrnxazqng > types/database.types.ts"
   },
   "dependencies": {
     "@cloudflare/puppeteer": "^1.0.4",
