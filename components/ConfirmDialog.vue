@@ -22,29 +22,45 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   <div
     v-if="request"
     data-confirm-dialog
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-500/50"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60"
     @click="answer(false)"
   >
     <div
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
-      class="w-full max-w-sm p-5 bg-white rounded-xl shadow-xl"
+      class="w-full max-w-[400px] p-6 bg-white border-2 border-ink rounded-[28px] shadow-pop-lg"
       @click.stop
     >
-      <p id="confirm-title" class="font-bold text-lg/6">{{ request.title }}</p>
-      <p v-if="request.message" class="mt-2 text-sm text-black/60">
+      <span
+        :class="[
+          'flex items-center justify-center w-14 h-14 rounded-[16px] border-2 border-ink',
+          'shadow-pop-sm -rotate-6',
+          request.danger ? 'bg-pink' : 'bg-sun',
+        ]"
+        aria-hidden="true"
+      >
+        <Icon
+          :name="
+            request.danger ? 'ic:outline-delete' : 'ic:outline-help-outline'
+          "
+          size="28"
+        />
+      </span>
+      <p id="confirm-title" class="mt-5 font-display font-bold text-xl/7">
+        {{ request.title }}
+      </p>
+      <p v-if="request.message" class="mt-2 text-ink-muted">
         {{ request.message }}
       </p>
-      <div class="flex justify-end gap-3 mt-5">
-        <Action button secondary small @click="answer(false)">
-          {{ $t('global.cancel') }}
+      <div class="grid grid-cols-2 gap-3 mt-6">
+        <Action button secondary @click="answer(false)">
+          {{ request.danger ? $t('confirm.keep') : $t('global.cancel') }}
         </Action>
         <Action
           ref="confirmRef"
           button
-          small
-          :class="{ '!bg-error hover:!bg-red-800': request.danger }"
+          :variant="request.danger ? 'danger' : undefined"
           @click="answer(true)"
         >
           {{ request.confirmLabel ?? $t('global.yes') }}

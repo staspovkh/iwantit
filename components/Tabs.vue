@@ -1,6 +1,11 @@
 <script setup lang="ts">
 const emit = defineEmits<{ click: [number] }>()
-const props = defineProps<{ names: string[]; selected?: number }>()
+const props = defineProps<{
+  names: string[]
+  selected?: number
+  // Shown after the name: «Усі · 12»
+  counts?: number[]
+}>()
 
 const selectedIndex = ref(props.selected ?? 0)
 watch(
@@ -18,7 +23,10 @@ const handleClick = (index: number) => {
   <!-- One scrollable row of chips, so many tags don't push items down -->
   <div
     role="tablist"
-    class="flex gap-2 overflow-x-auto max-w-full -mx-4 px-4 pb-1 [scrollbar-width:none]"
+    :class="[
+      'flex gap-2 overflow-x-auto -mx-4 px-4 md:-mx-8 md:px-8 scroll-px-4 md:scroll-px-8',
+      'pt-1 pb-2 [scrollbar-width:none]',
+    ]"
   >
     <button
       v-for="(name, index) in names"
@@ -27,16 +35,17 @@ const handleClick = (index: number) => {
       role="tab"
       :aria-selected="selectedIndex === index"
       :class="[
-        'shrink-0 px-4 py-2 rounded-full border text-sm font-semibold cursor-pointer transition-colors',
-        {
-          'bg-stone-800 border-stone-800 text-white': selectedIndex === index,
-          'bg-white border-black/10 hover:border-black/30':
-            selectedIndex !== index,
-        },
+        'chip',
+        selectedIndex === index
+          ? 'chip-active shadow-pop-sm'
+          : 'hover:bg-bg-deep',
       ]"
       @click="handleClick(index)"
     >
-      {{ name }}
+      {{ name
+      }}<template v-if="counts?.[index] !== undefined">
+        <span class="opacity-60"> · {{ counts[index] }}</span>
+      </template>
     </button>
   </div>
 </template>

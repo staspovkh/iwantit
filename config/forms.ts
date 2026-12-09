@@ -80,7 +80,7 @@ export const fields: Record<string, Input> = {
       { value: '1', label: 'wishlist.level.1' },
       { value: '2', label: 'wishlist.level.2' },
     ],
-    top: true,
+    segmented: true,
   },
   reserve: {
     type: 'text',

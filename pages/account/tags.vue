@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { WishlistTag } from '~/types/entities'
+import type { ActionMenuItem } from '~/types'
+import type { WishlistItem, WishlistTag } from '~/types/entities'
 
 const { t } = useI18n()
 const toast = useToast()
@@ -7,7 +8,28 @@ const { confirm } = useConfirm()
 const { user } = useUser()
 const { loading, tags, getTags, addTag, removeTag, sortTags } = useTags()
 
+const { wishlists, getWishlists } = useWishlists()
+
 const loaded = ref(false)
+
+// How many wishes across all lists carry each tag (items store tag names)
+const tagCount = (tag: WishlistTag) =>
+  wishlists.value
+    .flatMap((wishlist) => (wishlist as { item?: WishlistItem[] }).item ?? [])
+    .filter((item) => item.tag?.includes(tag.id)).length
+
+// Quick add from the inline field
+const newTag = ref('')
+const addInline = async () => {
+  const name = newTag.value.trim()
+  if (!name) {
+    return
+  }
+  if (await addTag({ name })) {
+    newTag.value = ''
+    toast.success(t('toast.saved'))
+  }
+}
 const modalOpen = ref(false)
 const tagToEdit = ref<WishlistTag | undefined>()
 
@@ -47,8 +69,22 @@ const confirmRemove = async (tag: WishlistTag) => {
   }
 }
 
+const menuItems = (tag: WishlistTag): ActionMenuItem[] => [
+  {
+    label: t('tags.edit'),
+    icon: 'ic:outline-edit',
+    handler: () => openModal(tag),
+  },
+  {
+    label: t('tags.remove'),
+    icon: 'ic:outline-delete-forever',
+    danger: true,
+    handler: () => confirmRemove(tag),
+  },
+]
+
 const load = async () => {
-  await getTags()
+  await Promise.all([getTags(), getWishlists()])
   loaded.value = true
 }
 watch(user, () => load())
@@ -89,69 +125,100 @@ useSeoMeta({ title: t('account.tags.title') })
 </script>
 <template>
   <div>
-    <WishlistLayout
-      v-if="user"
-      :title="$t('account.tags.title')"
-      :loading="loading && loaded"
-    >
-      <template v-if="!sortingMode && tags.length" #actions>
-        <ToolbarAction
-          v-if="tags.length > 1"
-          icon="ic:baseline-swap-vert"
-          :label="$t('global.sort')"
-          @click="startSorting()"
-        />
-        <Action button small icon="ic:outline-plus" @click="openModal()">
-          {{ $t('tags.add') }}
-        </Action>
+    <WishlistLayout v-if="user" :loading="loading && loaded">
+      <template #hero>
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div class="max-w-xl">
+            <h1
+              class="font-display font-bold text-[32px]/10 md:text-[44px]/[3.25rem]"
+            >
+              {{ $t('account.tags.title') }}
+            </h1>
+            <p class="mt-2 text-ink-soft font-medium">
+              {{ $t('tags.description') }}
+            </p>
+          </div>
+          <ToolbarAction
+            v-if="!sortingMode && tags.length > 1"
+            icon="ic:baseline-swap-vert"
+            :label="$t('global.sort')"
+            @click="startSorting()"
+          />
+        </div>
       </template>
       <SortingBar
         v-if="sortingMode"
         @done="finishSorting(true)"
         @cancel="finishSorting(false)"
       />
-      <EmptyState
-        v-if="loaded && !tags.length"
-        icon="ic:outline-sell"
-        :title="$t('empty.tags.title')"
-        :text="$t('empty.tags.text')"
-        :action-label="$t('empty.tags.action')"
-        @action="openModal()"
-      />
-      <ul
-        v-if="tags.length"
-        ref="sortingEl"
-        class="flex flex-wrap justify-center gap-4 mt-4"
-      >
-        <li
-          v-for="tag in sortingMode ? sortingItems : tags"
-          :key="tag.id"
-          :class="[
-            'tile flex items-center justify-between gap-1 font-bold',
-            {
-              'cursor-grab': sortingMode,
-            },
-          ]"
+      <div class="max-w-[720px]">
+        <form
+          v-if="!sortingMode"
+          class="flex gap-3 mb-6"
+          @submit.prevent="addInline()"
         >
-          <span class="mr-auto pl-1 pr-2">{{ tag.name }}</span>
-          <template v-if="!sortingMode">
-            <Action
-              class="p-2"
-              icon="ic:outline-edit"
-              :title="$t('tags.edit')"
-              :aria-label="$t('tags.edit')"
-              @click="openModal(tag)"
+          <label class="sr-only" for="new-tag">{{ $t('tags.add') }}</label>
+          <input
+            id="new-tag"
+            v-model="newTag"
+            class="field-input !mt-0 flex-1"
+            :placeholder="$t('tags.placeholder')"
+            maxlength="40"
+          />
+          <Action
+            button
+            type="submit"
+            icon="ic:round-plus"
+            :disabled="!newTag.trim()"
+          >
+            <span class="hidden sm:inline">{{ $t('tags.addShort') }}</span>
+            <span class="sr-only sm:hidden">{{ $t('tags.addShort') }}</span>
+          </Action>
+        </form>
+        <EmptyState
+          v-if="loaded && !tags.length"
+          icon="ic:outline-sell"
+          :title="$t('empty.tags.title')"
+          :text="$t('empty.tags.text')"
+        />
+        <ul v-if="tags.length" ref="sortingEl" class="grid gap-3">
+          <li
+            v-for="(tag, index) in sortingMode ? sortingItems : tags"
+            :key="tag.id"
+            :class="[
+              'flex items-center gap-4 p-3 pr-3 bg-white border-2 border-ink rounded-[18px] shadow-pop-sm',
+              { 'cursor-grab select-none': sortingMode },
+            ]"
+          >
+            <span
+              :class="[
+                'w-10 h-10 shrink-0 border-2 border-ink rounded-[12px]',
+                itemColor(index),
+              ]"
+              aria-hidden="true"
             />
-            <Action
-              class="p-2 text-error"
-              icon="ic:outline-delete-forever"
-              :title="$t('tags.remove')"
-              :aria-label="$t('tags.remove')"
-              @click="confirmRemove(tag)"
+            <span class="flex-1 min-w-0">
+              <span class="block font-bold text-lg/6 truncate">{{
+                tag.name
+              }}</span>
+              <span class="block text-sm font-semibold text-ink-muted">
+                {{
+                  $t(`wishlist.count.${pluralIndex(tagCount(tag))}`, {
+                    count: tagCount(tag),
+                  })
+                }}
+              </span>
+            </span>
+            <Icon
+              v-if="sortingMode"
+              name="ic:baseline-drag-indicator"
+              size="24"
+              class="text-ink-muted"
             />
-          </template>
-        </li>
-      </ul>
+            <ActionMenu v-else :items="menuItems(tag)" small />
+          </li>
+        </ul>
+      </div>
       <Modal
         :title="tagToEdit ? 'tags.edit' : 'tags.add'"
         :open="modalOpen"

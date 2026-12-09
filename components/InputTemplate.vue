@@ -8,12 +8,12 @@ defineOptions({
 const props = defineProps<InputTemplate>()
 
 const inputClassName = computed(() => [
-  'group relative px-3 py-[0.6875rem] flex items-center gap-3 border rounded-lg transition-colors',
+  'group relative px-4 py-3 flex items-center gap-3 border-2 rounded-[14px] transition-shadow',
   {
-    'bg-white border-black/30 focus-within:border-black/70':
+    'bg-white border-ink focus-within:shadow-pop-sm':
       !props.error && !props.disabled,
-    'bg-error/10 border-error': props.error,
-    'bg-black/10 border-black/30 cursor-default': props.disabled,
+    'bg-pink/15 border-danger': props.error,
+    'bg-bg-deep border-ink/40 cursor-default': props.disabled,
     'md:max-w-[18.75rem]': props.inputSize === 'medium',
     'max-w-[13.5rem]': props.inputSize === 'small',
     'max-w-[10.5rem]': props.inputSize === 'tiny',
@@ -23,15 +23,18 @@ const inputClassName = computed(() => [
 
 <template>
   <div :class="$attrs.class">
-    <label v-if="label" class="block mb-2 font-bold" :for="fieldId">
+    <label v-if="label" class="field-label mb-2" :for="fieldId">
       {{ $t(label) }}
-      <span v-if="required" class="text-error">*</span>
+      <span v-if="required" class="text-danger">*</span>
     </label>
     <slot name="content-input" :class-name="inputClassName" />
-    <div v-if="error && errorMessage" class="mt-2 font-bold text-error">
+    <div
+      v-if="error && errorMessage"
+      class="mt-2 text-sm font-bold text-danger"
+    >
       {{ errorMessage }}
     </div>
-    <div v-if="caption" class="mt-2 text-sm text-black/60">
+    <div v-if="caption" class="mt-2 text-sm text-ink-muted">
       {{ $t(caption) }}
     </div>
     <slot />

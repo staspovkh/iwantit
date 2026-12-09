@@ -42,3 +42,28 @@ export const pluralIndex = (count: number) => {
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 1
   return 2
 }
+
+// Item pictures sit on one of these colours, picked by position
+export const itemColors = [
+  'bg-sun',
+  'bg-pink',
+  'bg-lavender',
+  'bg-mint',
+  'bg-peach',
+] as const
+export const itemColor = (index = 0) =>
+  itemColors[
+    ((index % itemColors.length) + itemColors.length) % itemColors.length
+  ]
+
+// "rozetka.com.ua" from a product link
+export const shopName = (link?: string | null) => {
+  if (!link) {
+    return ''
+  }
+  try {
+    return new URL(link).hostname.replace(/^www\./, '')
+  } catch {
+    return ''
+  }
+}

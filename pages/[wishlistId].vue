@@ -8,7 +8,7 @@ const wishlistId = String(route.params.wishlistId)
 const { t } = useI18n()
 const toast = useToast()
 const { confirm } = useConfirm()
-const { user, guestId, login } = useUser()
+const { user, guestId } = useUser()
 const {
   loading: wishlistLoading,
   wishlist,
@@ -74,6 +74,23 @@ const visibleItems = computed(() =>
     )
     .map(({ item }) => item),
 )
+
+const allItems = computed(() => wishlist.value?.item ?? [])
+const countTagged = (tagId: string) =>
+  allItems.value.filter((item) => item.tag?.includes(tagId)).length
+const categoryCounts = computed(() =>
+  categories.value.map((category) =>
+    category.id ? countTagged(category.id) : allItems.value.length,
+  ),
+)
+const reservedCount = computed(
+  () => allItems.value.filter((item) => item.reserve && !item.completed).length,
+)
+const colorIndex = (item: WishlistItem) =>
+  Math.max(
+    visibleItems.value.findIndex((visible) => visible.id === item.id),
+    0,
+  )
 
 const selectedCategoryIndex = computed(() =>
   Math.max(
@@ -247,6 +264,8 @@ const processItemReservation = async (item: WishlistItem, add?: boolean) => {
   }
 }
 
+// Full-screen "done" step after reserving
+const reservedItem = ref<WishlistItem | undefined>()
 const confirmReservation = async (data: { reserve_message?: string }) => {
   const item = itemToReserve.value
   if (!item) {
@@ -260,15 +279,15 @@ const confirmReservation = async (data: { reserve_message?: string }) => {
   reserving.value = false
   if (ok) {
     itemToReserve.value = undefined
-    toast.success(
-      t(user.value ? 'toast.reservedUser' : 'toast.reservedGuest'),
-      user.value
-        ? {}
-        : {
-          timeout: 10000,
-          action: { label: t('account.login'), handler: () => login() },
-        },
-    )
+    reservedItem.value = item
+  }
+}
+
+const cancelJustReserved = async () => {
+  const item = reservedItem.value
+  reservedItem.value = undefined
+  if (item && (await removeItemReservation(item))) {
+    toast.success(t('toast.unreserved'))
   }
 }
 
@@ -311,6 +330,37 @@ watch(items, () => {
   }
 })
 
+const ownerMenu = computed(() =>
+  [
+    {
+      label: t('wishlist.edit'),
+      icon: 'ic:outline-edit',
+      handler: () => {
+        editOpen.value = true
+      },
+    },
+    {
+      label: t(
+        showReservations.value
+          ? 'wishlist.hideReservations'
+          : 'wishlist.showReservations',
+      ),
+      icon: showReservations.value
+        ? 'ic:outline-visibility-off'
+        : 'ic:outline-visibility',
+      handler: () => {
+        showReservations.value = !showReservations.value
+      },
+    },
+    {
+      label: t('global.sort'),
+      icon: 'ic:baseline-swap-vert',
+      hidden: items.value.length < 2,
+      handler: () => startSorting(),
+    },
+  ].filter((menuItem) => !menuItem.hidden),
+)
+
 // Meta
 const seoTitle = computed(
   () => wishlist.value?.name ?? seoWishlist.value?.name ?? t('wishlist.title'),
@@ -347,86 +397,142 @@ definePageMeta({
   <div>
     <NotFound v-if="notFound" />
     <div v-else-if="!loaded && !wishlist">
-      <div class="h-8 w-56 mx-auto mb-10 rounded bg-white/70 animate-pulse" />
       <div
-        :class="[
-          'grid grid-cols-2 gap-x-3',
-          'gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] md:gap-x-4',
-        ]"
+        class="h-[180px] md:h-[220px] mb-8 rounded-[30px] bg-white/60 border-2 border-ink/15 animate-pulse"
+      />
+      <div
+        class="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] sm:gap-7"
       >
         <TileSkeleton />
       </div>
     </div>
-    <WishlistLayout
-      v-else-if="wishlist"
-      :title="wishlist.name"
-      :loading="loading && loaded"
-    >
-      <template #meta>
-        <span
+    <WishlistLayout v-else-if="wishlist" :loading="loading && loaded">
+      <template #hero>
+        <NuxtLink
           v-if="isOwner"
+          to="/account"
+          class="inline-flex items-center gap-1.5 mb-4 font-bold hover:text-primary"
+        >
+          <Icon name="ic:round-arrow-back" size="20" />
+          {{ $t('nav.wishlists') }}
+        </NuxtLink>
+        <section
           :class="[
-            'inline-flex items-center gap-1 px-2 py-0.5',
-            'rounded-full bg-white text-xs font-semibold',
+            'relative mb-8 md:mb-10 p-5 sm:p-7 md:p-10 bg-sun border-2 border-ink',
+            'rounded-[26px] md:rounded-[30px] shadow-pop-lg',
           ]"
         >
-          <Icon
-            :name="wishlist.public ? 'ic:outline-public' : 'ic:outline-lock'"
-            size="14"
-          />
-          {{ $t(wishlist.public ? 'wishlist.public' : 'wishlist.private') }}
-        </span>
-        <Action
-          v-if="wishlist.public || isOwner"
-          class="text-sm font-semibold"
-          icon="ic:outline-share"
-          @click="share()"
-        >
-          {{ $t('share.button') }}
-        </Action>
-      </template>
-      <template v-if="isOwner && !sortingMode" #actions>
-        <ToolbarAction
-          icon="ic:outline-edit"
-          :label="$t('wishlist.edit')"
-          @click="editOpen = true"
-        />
-        <ToolbarAction
-          :icon="
-            showReservations
-              ? 'ic:outline-visibility'
-              : 'ic:outline-visibility-off'
-          "
-          :label="
-            $t(
-              showReservations
-                ? 'wishlist.hideReservations'
-                : 'wishlist.showReservations',
-            )
-          "
-          @click="showReservations = !showReservations"
-        />
-        <ToolbarAction
-          v-if="items.length > 1"
-          icon="ic:baseline-swap-vert"
-          :label="$t('global.sort')"
-          @click="startSorting()"
-        />
-        <Action button small icon="ic:outline-plus" @click="openItemEdit()">
-          {{ $t('item.add') }}
-        </Action>
+          <div class="flex flex-col md:flex-row md:items-end gap-5 md:gap-8">
+            <div class="flex items-start gap-4 min-w-0 flex-1">
+              <span
+                v-if="!isOwner"
+                :class="[
+                  'hidden sm:flex items-center justify-center w-16 h-16 shrink-0',
+                  'bg-pink border-2 border-ink rounded-full shadow-pop-sm',
+                  'font-display font-bold text-2xl',
+                ]"
+                aria-hidden="true"
+              >
+                {{ (wishlist.name || '?').trim().charAt(0).toUpperCase() }}
+              </span>
+              <div class="min-w-0">
+                <p v-if="!isOwner" class="font-bold text-ink-soft">
+                  {{ $t('wishlist.guestKicker') }}
+                </p>
+                <h1
+                  class="font-display font-bold text-[28px]/9 md:text-[40px]/12 break-words"
+                >
+                  {{ wishlist.name }}
+                </h1>
+                <div class="flex flex-wrap items-center gap-2 mt-3">
+                  <template v-if="isOwner">
+                    <span class="font-bold">
+                      {{
+                        $t(`wishlist.count.${pluralIndex(allItems.length)}`, {
+                          count: allItems.length,
+                        })
+                      }}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span class="inline-flex items-center gap-1 font-bold">
+                      <Icon
+                        :name="
+                          wishlist.public
+                            ? 'ic:outline-public'
+                            : 'ic:outline-lock'
+                        "
+                        size="18"
+                      />
+                      {{
+                        $t(
+                          wishlist.public
+                            ? 'wishlist.publicLink'
+                            : 'wishlist.private',
+                        )
+                      }}
+                    </span>
+                  </template>
+                  <template v-else>
+                    <span class="badge bg-white text-sm">
+                      {{
+                        $t(`wishlist.count.${pluralIndex(allItems.length)}`, {
+                          count: allItems.length,
+                        })
+                      }}
+                    </span>
+                    <span
+                      v-if="reservedCount"
+                      class="badge bg-ink text-white text-sm"
+                    >
+                      {{
+                        $t(
+                          `wishlist.reservedCount.${pluralIndex(reservedCount)}`,
+                          { count: reservedCount },
+                        )
+                      }}
+                    </span>
+                  </template>
+                </div>
+              </div>
+            </div>
+            <div
+              v-if="!sortingMode"
+              class="flex flex-wrap items-center gap-2 sm:gap-3"
+            >
+              <Action
+                v-if="wishlist.public || isOwner"
+                button
+                secondary
+                icon="ic:outline-share"
+                class="max-sm:flex-1"
+                @click="share()"
+              >
+                {{ $t('share.button') }}
+              </Action>
+              <template v-if="isOwner">
+                <Action
+                  button
+                  icon="ic:round-plus"
+                  class="max-sm:flex-1"
+                  @click="openItemEdit()"
+                >
+                  {{ $t('item.addShort') }}
+                </Action>
+                <ActionMenu :items="ownerMenu" />
+              </template>
+            </div>
+          </div>
+        </section>
       </template>
       <SortingBar
         v-if="sortingMode"
         @done="finishSorting(true)"
         @cancel="finishSorting(false)"
       />
-      <div
-        v-if="categories.length > 1 && !sortingMode"
-        class="flex justify-center mb-8"
-      >
+      <div v-if="categories.length > 1 && !sortingMode" class="mb-6 md:mb-8">
         <Tabs
           :names="categories.map((c) => c.name)"
+          :counts="categoryCounts"
           :selected="selectedCategoryIndex"
           @click="onSelectCategory($event)"
         />
@@ -440,20 +546,17 @@ definePageMeta({
         ]"
       >
         <li
-          v-for="item in sortingItems"
+          v-for="(item, index) in sortingItems"
           :key="item.id"
           :class="[
-            'relative aspect-square border rounded-2xl shadow-md overflow-hidden cursor-grab bg-white',
+            'relative aspect-square border-2 border-ink rounded-[18px] shadow-pop-sm overflow-hidden cursor-grab',
             'transition-opacity duration-300',
+            itemColor(index),
           ]"
         >
-          <Image
-            class="w-full h-full object-cover"
-            :src="item.picture?.[0]"
-            alt=""
-          />
+          <Image class="w-full h-full" :src="item.picture?.[0]" alt="" />
           <span
-            class="absolute inset-x-0 bottom-0 px-2 py-1 bg-white/90 text-xs truncate"
+            class="absolute inset-x-0 bottom-0 px-2 py-1 bg-white border-t-2 border-ink text-xs font-bold truncate"
           >
             {{ item.name }}
           </span>
@@ -468,15 +571,13 @@ definePageMeta({
       />
       <div
         v-else
-        :class="[
-          'grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-4 md:gap-y-10',
-          'sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]',
-        ]"
+        class="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] sm:gap-7"
       >
         <WishlistItemTile
           v-for="(item, index) in visibleItems"
           :key="item.id"
           :item="item"
+          :index="index"
           :actions="isOwner"
           :preload="!index"
           @details="openDetails(item)"
@@ -489,16 +590,24 @@ definePageMeta({
       <ClientOnly>
         <section
           v-if="!user && loaded"
-          class="max-w-xl mx-auto mt-16 tile p-6 text-center"
+          :class="[
+            'mt-14 md:mt-20 p-6 md:p-10 bg-mint border-2 border-ink rounded-[26px] md:rounded-[30px]',
+            'shadow-pop-lg flex flex-col md:flex-row md:items-center gap-5 md:gap-8',
+          ]"
         >
-          <p class="font-serif font-bold text-lg">{{ $t('cta.title') }}</p>
-          <p class="mt-2 text-sm text-black/60">{{ $t('cta.text') }}</p>
-          <LoginButton class="mx-auto mt-5 w-fit" />
+          <div class="flex-1">
+            <p class="font-display font-bold text-2xl/8 md:text-[32px]/10">
+              {{ $t('cta.title') }}
+            </p>
+            <p class="mt-2 text-ink-soft font-medium">{{ $t('cta.text') }}</p>
+          </div>
+          <LoginButton class="w-full md:w-auto" />
         </section>
       </ClientOnly>
       <WishlistItemModal
         v-if="detailsItem"
         :item="detailsItem"
+        :index="colorIndex(detailsItem)"
         :open="Boolean(detailsItem)"
         :actions="isOwner"
         @close="closeDetails()"
@@ -508,13 +617,15 @@ definePageMeta({
       <Modal
         :title="itemToEdit ? 'item.editTitle' : 'item.addTitle'"
         :open="itemEditOpen"
-        medium
+        wide
         @close="closeItemEdit()"
       >
         <WishlistItemForm
           :item="itemToEdit"
+          :index="itemToEdit ? colorIndex(itemToEdit) : visibleItems.length"
           :submitting="loading"
           @submitted="submitItemEdit($event)"
+          @cancel="closeItemEdit()"
         />
       </Modal>
       <Modal
@@ -530,9 +641,15 @@ definePageMeta({
       </Modal>
       <WishlistItemReserveDialog
         :item="itemToReserve"
+        :index="itemToReserve ? colorIndex(itemToReserve) : 0"
         :loading="reserving"
         @close="itemToReserve = undefined"
         @confirm="confirmReservation($event)"
+      />
+      <WishlistItemReserved
+        :item="reservedItem"
+        @close="reservedItem = undefined"
+        @cancel="cancelJustReserved()"
       />
     </WishlistLayout>
   </div>

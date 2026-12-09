@@ -1,10 +1,10 @@
 <script setup lang="ts">
-defineProps<{ small?: boolean }>()
+defineProps<{ small?: boolean; variant?: 'sun' }>()
 const { login } = useUser()
 </script>
 <template>
   <!-- eslint-disable max-len -->
-  <Action button :small="small" @click="login()">
+  <Action button :small="small" :variant="variant" @click="login()">
     <svg
       class="w-5 h-5 shrink-0 p-0.5 rounded-full bg-white"
       viewBox="0 0 48 48"

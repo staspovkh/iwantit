@@ -8,6 +8,7 @@ const emit = defineEmits<{
 const props = defineProps<{
   item?: WishlistItem
   loading?: boolean
+  index?: number
 }>()
 
 const { user } = useUser()
@@ -34,33 +35,46 @@ const submit = () => {
 <template>
   <Modal :open="Boolean(item)" title="reserve.title" @close="$emit('close')">
     <form v-if="item" class="grid gap-5" @submit.prevent="submit()">
-      <p class="text-sm">
-        {{ $t('reserve.text', { name: item.name }) }}
-      </p>
-      <label class="grid gap-2">
-        <span class="font-bold text-sm">{{ $t('reserve.name') }}</span>
+      <div
+        class="flex items-center gap-3 p-2.5 pr-4 bg-bg border-2 border-ink rounded-[18px]"
+      >
+        <span
+          :class="[
+            'w-16 h-16 shrink-0 border-2 border-ink rounded-[12px] overflow-hidden',
+            itemColor(index),
+          ]"
+        >
+          <Image class="w-full h-full" :src="item.picture?.[0]" alt="" />
+        </span>
+        <span class="min-w-0">
+          <span class="block font-bold line-clamp-2">{{ item.name }}</span>
+          <span
+            v-if="formatPrice(item.price, item.currency)"
+            class="block mt-0.5 font-display font-bold"
+          >
+            {{ formatPrice(item.price, item.currency) }}
+          </span>
+        </span>
+      </div>
+      <p class="text-ink-muted">{{ $t('reserve.text') }}</p>
+      <label class="block">
+        <span class="field-label">{{ $t('reserve.name') }}</span>
         <input
           v-model="name"
-          :class="[
-            'w-full px-3 py-2.5 border',
-            'rounded-lg border-black/30 focus:border-black/70 outline-none',
-          ]"
+          class="field-input"
           maxlength="60"
           autocomplete="name"
         />
       </label>
-      <label class="grid gap-2">
-        <span class="font-bold text-sm">{{ $t('reserve.message') }}</span>
+      <label class="block">
+        <span class="field-label">{{ $t('reserve.message') }}</span>
         <textarea
           v-model="message"
-          :class="[
-            'w-full h-20 px-3 py-2.5 border',
-            'rounded-lg border-black/30 focus:border-black/70 outline-none',
-          ]"
+          class="field-input h-24 resize-none"
           maxlength="300"
         />
       </label>
-      <p v-if="!user" class="text-xs text-black/60">
+      <p v-if="!user" class="text-sm text-ink-muted">
         {{ $t('reserve.guestNote') }}
       </p>
       <Action button type="submit" :disabled="loading">

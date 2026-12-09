@@ -22,11 +22,20 @@ watch(user, () => {
 })
 </script>
 <template>
-  <div class="max-w-sm mx-auto tile p-8 text-center">
-    <h1 class="text-2xl font-serif font-bold">{{ $t('login.title') }}</h1>
-    <p class="mt-3 text-sm text-black/60">{{ $t('login.text') }}</p>
+  <div
+    class="max-w-[460px] mx-auto mt-2 md:mt-8 p-7 md:p-10 card shadow-pop-lg text-center"
+  >
+    <div class="flex justify-center">
+      <Logo :size="88" :text="false" />
+    </div>
+    <h1 class="mt-7 font-display font-bold text-[28px]/9">
+      {{ $t('login.title') }}
+    </h1>
+    <p class="mt-3 text-ink-soft font-medium">{{ $t('login.text') }}</p>
     <ClientOnly>
-      <LoginButton class="w-full mt-6" />
+      <LoginButton class="w-full mt-7" />
     </ClientOnly>
+    <div class="my-7 border-t-2 border-dashed border-ink/25" />
+    <p class="text-sm text-ink-muted">{{ $t('login.guestNote') }}</p>
   </div>
 </template>

@@ -13,6 +13,8 @@ const props = defineProps<{
   item: WishlistItem
   open?: boolean
   actions?: boolean
+  // Position in the grid, for the same picture colour as the tile
+  index?: number
 }>()
 
 const reservedByMe = computed(() => checkReservation(props.item.id))
@@ -20,36 +22,94 @@ const reservedByOther = computed(
   () => Boolean(props.item.reserve) && !reservedByMe.value,
 )
 const price = computed(() => formatPrice(props.item.price, props.item.currency))
+const kicker = computed(() =>
+  [shopName(props.item.link), props.item.brand].filter(Boolean).join(' · '),
+)
+const taken = computed(
+  () => !props.actions && reservedByOther.value && !props.item.completed,
+)
 </script>
 <template>
-  <Modal :open="open" medium sticky @close="$emit('close')">
-    <div class="md:grid md:grid-cols-2 -mx-4 -mb-4 -mt-14 text-base">
-      <div class="relative aspect-square md:aspect-auto md:flex">
-        <Image class="w-full" :src="item.picture?.[0]" alt="" />
-        <WishlistItemStatus :item="item" class="absolute top-3 left-3" />
-      </div>
-      <div class="md:flex flex-col p-5 text-sm">
-        <div>
-          <p
-            v-if="item.brand"
-            class="text-xs uppercase tracking-wide text-black/50"
+  <Modal :open="open" medium bare @close="$emit('close')">
+    <div class="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <div class="p-4 pt-6 md:p-6">
+        <div
+          :class="[
+            'relative aspect-square p-3 md:p-4 border-2 border-ink rounded-[22px]',
+            itemColor(index),
+          ]"
+        >
+          <Image
+            :class="[
+              'w-full h-full bg-white border-2 border-ink rounded-[14px]',
+              { 'opacity-60 grayscale': taken || item.completed },
+            ]"
+            :src="item.picture?.[0]"
+            alt=""
+          />
+          <span
+            v-if="(item.level ?? 0) > 0"
+            :class="[
+              'absolute -top-3 -left-2 -rotate-6 inline-flex items-center gap-1 px-3 py-1 border-2 border-ink',
+              'rounded-[12px] shadow-pop-sm text-sm font-extrabold',
+              item.level === 2 ? 'bg-pink' : 'bg-white',
+            ]"
           >
-            {{ item.brand }}
-          </p>
-          <h1 class="font-bold text-lg/6 mr-8">{{ item.name }}</h1>
-          <p v-if="price" class="mt-2 text-base font-bold">{{ price }}</p>
-          <WishlistItemLevel :item="item" with-label class="mt-3 !px-0" />
-          <p v-if="item.description" class="mt-3 text-black/60">
-            {{ item.description }}
-          </p>
-          <p
-            v-if="!actions && reservedByOther && !item.completed"
-            class="mt-3 text-orange-700"
-          >
-            {{ $t('item.reservedByOther') }}
-          </p>
+            {{ $t(item.level === 2 ? 'item.sticker' : 'item.stickerWant') }}
+          </span>
+          <WishlistItemStatus
+            v-if="actions || reservedByMe || item.completed || taken"
+            :item="item"
+            class="absolute bottom-3 left-3"
+          />
         </div>
-        <div class="grid gap-2 mt-auto pt-6">
+      </div>
+      <div class="flex flex-col px-5 pb-6 md:pl-2 md:pr-8 md:py-8">
+        <p
+          v-if="kicker"
+          class="text-xs font-bold uppercase tracking-wide text-ink-muted"
+        >
+          {{ kicker }}
+        </p>
+        <h2
+          class="mt-1 font-display font-bold text-2xl/8 md:text-[30px]/10 md:pr-6 break-words"
+        >
+          {{ item.name }}
+        </h2>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3 mt-4">
+          <span
+            v-if="price"
+            :class="[
+              'px-4 py-1.5 bg-mint border-2 border-ink rounded-[14px] shadow-pop-sm -rotate-2',
+              'font-display font-bold text-xl md:text-2xl',
+            ]"
+          >
+            {{ price }}
+          </span>
+          <WishlistItemLevel :item="item" with-label />
+        </div>
+        <p
+          v-if="item.description"
+          class="mt-5 text-ink-soft whitespace-pre-line"
+        >
+          {{ item.description }}
+        </p>
+        <div v-if="item.tag?.length" class="flex flex-wrap gap-2 mt-5">
+          <span
+            v-for="tag in item.tag"
+            :key="tag"
+            class="px-3 py-1 bg-bg border-2 border-ink rounded-[10px] text-sm font-bold"
+          >
+            {{ tag }}
+          </span>
+        </div>
+        <p
+          v-if="taken"
+          class="mt-5 px-4 py-3 bg-bg-deep border-2 border-ink rounded-[14px] font-bold"
+        >
+          {{ $t('item.reservedByOther') }}
+        </p>
+        <div class="grid gap-3 mt-auto pt-7 sm:grid-flow-col sm:auto-cols-fr">
           <template v-if="actions">
             <Action button secondary @click="$emit('edit')">
               <Icon name="ic:outline-edit" />
@@ -57,12 +117,7 @@ const price = computed(() => formatPrice(props.item.price, props.item.currency))
             </Action>
           </template>
           <template v-else-if="!item.completed">
-            <Action
-              v-if="!item.reserve"
-              button
-              secondary
-              @click="$emit('reserve', true)"
-            >
+            <Action v-if="!item.reserve" button @click="$emit('reserve', true)">
               {{ $t('global.reserve') }}
             </Action>
             <Action
@@ -74,22 +129,17 @@ const price = computed(() => formatPrice(props.item.price, props.item.currency))
               {{ $t('global.unreserve') }}
             </Action>
           </template>
-          <Action
-            v-if="item.link"
-            :to="item.link"
-            button
-            :secondary="actions || reservedByOther || Boolean(item.completed)"
-          >
-            {{
-              $t(
-                actions || reservedByOther || item.completed
-                  ? 'global.toShop'
-                  : 'global.buy',
-              )
-            }}
+          <Action v-if="item.link" :to="item.link" button secondary>
+            {{ $t('global.toShop') }}
             <Icon name="ic:outline-open-in-new" />
           </Action>
         </div>
+        <p
+          v-if="!actions && !item.completed && !item.reserve"
+          class="mt-3 text-sm text-ink-muted"
+        >
+          {{ $t('item.reserveNote') }}
+        </p>
       </div>
     </div>
   </Modal>

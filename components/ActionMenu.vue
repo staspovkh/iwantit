@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import type { ActionMenuItem } from '~/types'
 
-defineProps<{ items: ActionMenuItem[]; label?: string }>()
+defineProps<{
+  items: ActionMenuItem[]
+  label?: string
+  small?: boolean
+  // Replaces the look of the ⋯ button, e.g. for the avatar menu
+  triggerClass?: string
+}>()
 
 const open = ref(false)
 const rootRef = ref<HTMLElement>()
@@ -45,10 +51,16 @@ const select = (item: ActionMenuItem) => {
   <div ref="rootRef" class="relative">
     <button
       type="button"
-      :class="[
-        'flex items-center justify-center w-11 h-11',
-        'rounded-full bg-white/90 shadow-md cursor-pointer hover:bg-white',
-      ]"
+      :class="
+        triggerClass ?? [
+          'flex items-center justify-center bg-white border-2 border-ink cursor-pointer',
+          'transition-[transform,box-shadow] duration-100 active:translate-x-[2px]',
+          'active:translate-y-[2px] active:shadow-none',
+          small
+            ? 'w-8 h-8 rounded-[10px] shadow-[2px_2px_0_var(--color-ink)]'
+            : 'w-[46px] h-[46px] rounded-[14px] shadow-pop-sm',
+        ]
+      "
       :aria-label="label ?? $t('global.actions')"
       :title="label ?? $t('global.actions')"
       aria-haspopup="menu"
@@ -56,21 +68,26 @@ const select = (item: ActionMenuItem) => {
       :aria-controls="menuId"
       @click.stop="open = !open"
     >
-      <Icon name="ic:baseline-more-horiz" size="24" />
+      <slot name="trigger">
+        <Icon name="ic:baseline-more-horiz" :size="small ? '20' : '24'" />
+      </slot>
     </button>
     <ul
       v-if="open"
       :id="menuId"
       role="menu"
-      class="absolute right-0 z-20 min-w-52 mt-2 py-1 bg-white rounded-xl shadow-xl border text-sm"
+      :class="[
+        'absolute right-0 z-20 min-w-56 mt-2 p-1.5 bg-white',
+        'rounded-[18px] border-2 border-ink shadow-pop font-semibold text-[15px]',
+      ]"
     >
       <li v-for="item in items" :key="item.label" role="none">
         <button
           type="button"
           role="menuitem"
           :class="[
-            'flex items-center gap-3 w-full px-4 py-3 text-left cursor-pointer hover:bg-black/5',
-            { 'text-error border-t': item.danger },
+            'flex items-center gap-3 w-full px-3 py-2.5 rounded-[12px] text-left cursor-pointer hover:bg-bg',
+            { 'text-danger hover:bg-pink/15': item.danger },
           ]"
           @click="select(item)"
         >

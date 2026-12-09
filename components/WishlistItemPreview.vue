@@ -4,6 +4,7 @@ import type { WishlistItem } from '~/types/entities'
 const props = defineProps<{
   item: WishlistItem
   loading?: boolean
+  index?: number
 }>()
 
 const hasData = computed(() =>
@@ -12,11 +13,9 @@ const hasData = computed(() =>
 </script>
 <template>
   <div>
-    <div v-if="loading || !hasData" class="animate-pulse" aria-hidden="true">
-      <div class="aspect-square rounded-xl bg-gray-200" />
-      <div class="mt-3 h-4 w-3/4 rounded bg-gray-200" />
-      <div class="mt-2 h-4 w-1/3 rounded bg-gray-200" />
+    <div v-if="loading || !hasData" aria-hidden="true">
+      <TileSkeleton :count="1" />
     </div>
-    <WishlistItemTile v-else :item="item" preview inert />
+    <WishlistItemTile v-else :item="item" :index="index" preview inert />
   </div>
 </template>

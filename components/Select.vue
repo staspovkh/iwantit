@@ -81,14 +81,14 @@ const multiselectClasses = computed(() => {
   const isDefault = !isError && !isDisabled && !isOpen
   return {
     container:
-      'relative w-full flex justify-end border border-black/30 rounded-lg text-black/60 ' +
+      'relative w-full flex justify-end border-2 border-ink rounded-[14px] text-ink ' +
       (isDefault ? 'bg-white ' : '') +
-      (isOpen ? 'bg-white border-black/70 ' : '') +
-      (isDisabled ? 'bg-black/10 border-black/30 ' : '') +
-      (isError ? 'bg-error-light border-error ' : ''),
+      (isOpen ? 'bg-white shadow-pop-sm ' : '') +
+      (isDisabled ? 'bg-bg-deep border-ink/40 ' : '') +
+      (isError ? 'bg-pink/15 border-danger ' : ''),
     containerDisabled: '',
-    containerOpen: 'rounded-b-none border-black/70',
-    containerOpenTop: 'rounded-t-none border-black/70',
+    containerOpen: 'rounded-b-none',
+    containerOpenTop: 'rounded-t-none',
     containerActive: '',
     wrapper:
       'relative w-full flex items-center outline-none' +
@@ -96,10 +96,10 @@ const multiselectClasses = computed(() => {
     singleLabel:
       'flex items-center absolute inset-0 pl-4 pr-8 pointer-events-none',
     singleLabelText:
-      'overflow-ellipsis overflow-hidden block text-black whitespace-nowrap max-w-full',
+      'overflow-ellipsis overflow-hidden block text-ink whitespace-nowrap max-w-full',
     multipleLabel:
       'flex items-center absolute inset-0 pl-4 pr-8 pointer-events-none',
-    tags: 'flex flex-wrap items-center gap-2 grow-1 shrink-1 px-3 py-2 text-black',
+    tags: 'flex flex-wrap items-center gap-2 grow-1 shrink-1 px-3 py-2 text-ink',
     tag: '',
     tagDisabled: '',
     tagRemove: '',
@@ -108,19 +108,19 @@ const multiselectClasses = computed(() => {
     tagsSearch: 'absolute inset-0 w-full outline-none',
     tagsSearchCopy: 'inline-block h-px invisible w-full whitespace-pre-wrap',
     placeholder:
-      'flex items-center absolute inset-0 pl-4 pr-8 leading-none pointer-events-none',
+      'flex items-center absolute inset-0 pl-4 pr-8 leading-none pointer-events-none text-ink-muted/60',
     caret:
-      'text-black/70 mr-3 ml-auto pointer-events-none transition-transform duration-150',
+      'text-ink mr-3 ml-auto pointer-events-none transition-transform duration-150',
     clear: '',
     clearIcon: '',
     spinner: '',
     dropdown:
       'absolute -inset-x-px z-20 overflow-auto flex flex-col gap-3 max-h-[15rem] ' +
-      'border-x border-black/70 bg-white ' +
-      'before:block before:h-px before:bg-black/10 before:sticky after:block ' +
+      'border-x-2 border-ink bg-white ' +
+      'before:block before:h-px before:bg-ink/10 before:sticky after:block ' +
       (props.top
-        ? 'bottom-full border-t rounded-t-lg before:order-1 after:-order-1'
-        : 'top-full border-b rounded-b-lg'),
+        ? 'bottom-full border-t-2 rounded-t-[14px] before:order-1 after:-order-1'
+        : 'top-full border-b-2 rounded-b-[14px]'),
     dropdownTop: '',
     dropdownHidden: 'hidden',
     options: 'flex flex-col p-0 list-none',
@@ -128,18 +128,18 @@ const multiselectClasses = computed(() => {
     option:
       'flex items-center justify-between gap-2 px-4 py-2 cursor-pointer ' +
       'after:h-2.5 after:w-1.5 after:rotate-45',
-    optionPointed: 'bg-black/5 text-black',
+    optionPointed: 'bg-bg text-ink',
     optionSelected:
-      'font-bold text-black after:border-b-2 after:border-r-2 after:border-green-500',
-    optionDisabled: 'text-black/30 cursor-not-allowed',
+      'font-bold text-ink after:border-b-2 after:border-r-2 after:border-primary',
+    optionDisabled: 'text-ink/30 cursor-not-allowed',
     optionSelectedPointed:
-      'bg-black/5 font-bold text-black after:border-b-2 after:border-r-2 after:border-green-500',
+      'bg-bg font-bold text-ink after:border-b-2 after:border-r-2 after:border-primary',
     optionSelectedDisabled:
-      'font-bold text-black/30 cursor-not-allowed after:border-b-2 after:border-r-2',
+      'font-bold text-ink/30 cursor-not-allowed after:border-b-2 after:border-r-2',
     noOptions: 'px-4',
     noResults: 'px-4 ' + (props.top ? 'mb-3' : 'mt-3'),
     fakeInput: 'sr-only',
-    spacer: 'h-[3rem] -my-px',
+    spacer: 'h-[3.25rem] -my-0.5',
     assist: 'sr-only',
   }
 })
@@ -220,13 +220,15 @@ defineExpose({
         </template>
         <template #tag="{ option, handleTagRemove, disabled }">
           <span
-            :class="['flex items-center gap-1 rounded-sm bg-black/5 px-2 py-1']"
+            :class="[
+              'flex items-center gap-1 rounded-[10px] border-2 border-ink bg-lavender px-2 py-0.5 font-bold text-sm',
+            ]"
             tabindex="-1"
             @keyup.enter="handleTagRemove(option, $event)"
           >
             <span>{{ option.label }}</span>
             <Action
-              class="text-black/60"
+              class="text-ink"
               icon="ic:outline-close"
               :title="$t('global.remove')"
               :disabled="disabled || option.disabled"

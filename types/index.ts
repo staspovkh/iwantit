@@ -63,6 +63,8 @@ export interface InputSelect extends InputTemplate {
   mode?: 'single' | 'multiple' | 'tags'
   searchable?: boolean
   createOption?: boolean
+  // Render the options as a row of buttons instead of a dropdown
+  segmented?: boolean
 }
 
 export type Input = InputText | InputCheckbox | InputSelect
@@ -84,5 +86,6 @@ export type ActionMenuItem = {
   label: string
   icon?: string
   danger?: boolean
+  hidden?: boolean
   handler: () => void
 }

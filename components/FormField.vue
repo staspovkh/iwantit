@@ -12,7 +12,9 @@ const formFieldComponent = computed(() => {
     case 'radio':
       return resolveComponent('Radio')
     case 'select':
-      return resolveComponent('Select')
+      return 'segmented' in props && props.segmented
+        ? resolveComponent('Segmented')
+        : resolveComponent('Select')
     default:
       return resolveComponent('Input')
   }

@@ -4,22 +4,14 @@ defineProps<{ item: WishlistItem }>()
 const { checkReservation } = useReservation()
 </script>
 <template>
-  <div
+  <span
     v-if="item.completed || item.reserve"
     :class="[
-      'flex items-center gap-1 px-2 py-1 rounded-lg text-xs',
-      {
-        'bg-green-200 text-green-800': item.completed,
-        'bg-orange-200 text-orange-800': !item.completed,
-      },
+      'badge shadow-[2px_2px_0_var(--color-ink)]',
+      item.completed || checkReservation(item.id) ? 'bg-mint' : 'bg-sun',
     ]"
   >
-    <Icon
-      v-if="item.completed"
-      name="ic:outline-check"
-      class="text-green-600"
-      size="16"
-    />
+    <Icon v-if="item.completed" name="ic:round-check" size="14" />
     {{
       $t(
         item.completed
@@ -29,5 +21,5 @@ const { checkReservation } = useReservation()
             : 'global.reserved',
       )
     }}
-  </div>
+  </span>
 </template>

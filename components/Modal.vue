@@ -3,7 +3,12 @@ const emit = defineEmits<{ close: [] }>()
 const props = defineProps<{
   title?: string
   open?: boolean
+  // 940px wide (item details)
   medium?: boolean
+  // 1060px wide (add / edit item with its preview)
+  wide?: boolean
+  // No padding: the content lays itself out edge to edge
+  bare?: boolean
   sticky?: boolean
   loading?: boolean
 }>()
@@ -113,7 +118,8 @@ onBeforeUnmount(() => {
   <section
     v-if="open"
     :class="[
-      'fixed inset-0 z-40 flex items-center justify-center p-4 bg-gray-500/50 backdrop-blur-xs',
+      'fixed inset-0 z-40 flex items-end md:items-center justify-center',
+      'md:p-8 bg-ink/60',
     ]"
     @click="requestClose()"
   >
@@ -124,11 +130,11 @@ onBeforeUnmount(() => {
       :aria-labelledby="title ? titleId : undefined"
       tabindex="-1"
       :class="[
-        'relative w-full max-h-[calc(100dvh-2.5rem)] px-4 pb-4',
-        'bg-white shadow-md overflow-y-auto outline-none',
+        'relative w-full outline-none',
         {
-          'max-w-3xl': medium,
-          'max-w-md': !medium,
+          'md:max-w-[1060px]': wide,
+          'md:max-w-[940px]': medium && !wide,
+          'md:max-w-[460px]': !medium && !wide,
         },
       ]"
       @click.stop
@@ -136,20 +142,63 @@ onBeforeUnmount(() => {
     >
       <div
         :class="[
-          'flex items-center justify-between -mx-4 px-4 pt-4 pb-3 mb-1',
-          { 'sticky top-0 z-10': sticky || title, 'bg-white': title },
+          'max-h-[92dvh] md:max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain',
+          'bg-white border-2 border-b-0 md:border-b-2 border-ink',
+          'rounded-t-[28px] md:rounded-[32px] md:shadow-pop-xl',
         ]"
       >
-        <p v-if="title" :id="titleId" class="font-bold">{{ $t(title) }}</p>
-        <Action
-          class="ml-auto -mr-1 -my-1 p-1 bg-white rounded-full relative z-1"
-          icon="ic:outline-close"
-          :title="$t('global.close')"
-          :aria-label="$t('global.close')"
-          @click="requestClose()"
-        />
+        <!-- Drag handle look of a bottom sheet on phones -->
+        <div
+          v-if="!title"
+          class="md:hidden absolute top-2 inset-x-0 z-20 flex justify-center pointer-events-none"
+        >
+          <span class="w-12 h-1.5 rounded-full bg-ink/25" />
+        </div>
+        <div
+          v-if="title"
+          :class="[
+            'sticky top-0 z-10 bg-white border-b-2 border-ink/10',
+            'px-5 md:px-8 pt-5 md:pt-6 pb-4 pr-16 md:pr-8',
+          ]"
+        >
+          <div class="md:hidden flex justify-center -mt-2 mb-3">
+            <span class="w-12 h-1.5 rounded-full bg-ink/25" />
+          </div>
+          <p
+            :id="titleId"
+            class="font-display font-bold text-xl/7 md:text-2xl/8"
+          >
+            {{ $t(title) }}
+          </p>
+        </div>
+        <div :class="{ 'px-5 md:px-8 py-5 md:py-6': !bare }">
+          <slot />
+        </div>
+        <div
+          v-if="$slots.footer"
+          :class="[
+            'sticky bottom-0 z-10 bg-white border-t-2 border-ink/10',
+            'px-5 md:px-8 py-4 flex justify-end gap-3',
+          ]"
+        >
+          <slot name="footer" />
+        </div>
       </div>
-      <slot />
+      <button
+        type="button"
+        :class="[
+          'absolute z-30 flex items-center justify-center cursor-pointer',
+          'top-3 right-3 w-10 h-10 md:-top-[18px] md:-right-[18px] md:w-12 md:h-12',
+          'bg-sun border-2 border-ink rounded-[14px] shadow-pop-sm',
+          'transition-[transform,box-shadow] duration-100',
+          'active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
+        ]"
+        :title="$t('global.close')"
+        :aria-label="$t('global.close')"
+        @click="requestClose()"
+      >
+        <Icon name="ic:round-close" size="24" />
+      </button>
     </div>
     <Spinner :loading="loading" />
   </section>

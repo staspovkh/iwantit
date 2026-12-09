@@ -32,9 +32,9 @@ const linkPreview = computed(() => {
       button-label="global.save"
       @submitted="submitForm"
     />
-    <p v-if="linkPreview" class="mt-4 text-sm text-black/60 break-all">
+    <p v-if="linkPreview" class="mt-4 text-sm text-ink-muted break-all">
       {{ $t('forms.slug.preview') }}
-      <span class="font-semibold text-main">{{ linkPreview }}</span>
+      <span class="font-bold text-ink">{{ linkPreview }}</span>
     </p>
   </div>
 </template>

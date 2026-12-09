@@ -14,6 +14,7 @@ useSeoMeta({
     <NotFound
       :title="notFound ? $t('notFound.pageTitle') : $t('errors.title')"
       :text="notFound ? $t('notFound.pageText') : $t('errors.text')"
+      :code="error.statusCode || 500"
     />
   </NuxtLayout>
 </template>

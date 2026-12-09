@@ -144,25 +144,23 @@ defineExpose({
     @submit.prevent="handleSubmit()"
     @reset.prevent="resetForm()"
   >
-    <FormField
-      v-for="field in fields"
-      :key="field.name"
-      v-bind="field"
-      ref="fieldRef"
-      class="mb-6"
-    >
-      <template #action><slot :name="`${field.name}-action`" /></template>
-    </FormField>
+    <template v-for="field in fields" :key="field.name">
+      <FormField v-bind="field" ref="fieldRef" class="mb-6">
+        <template #action><slot :name="`${field.name}-action`" /></template>
+      </FormField>
+      <slot :name="`${field.name}-after`" />
+    </template>
     <details v-if="moreFields.length" class="group mb-6">
       <summary
         :class="[
-          'flex items-center gap-2 mb-6 font-bold',
-          'cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden',
+          'inline-flex items-center gap-2 mb-6 px-4 py-2.5 border-2 border-dashed border-ink rounded-[14px]',
+          'font-bold text-primary cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden',
+          'hover:bg-bg group-open:border-solid',
         ]"
       >
         <Icon
-          name="ic:baseline-keyboard-arrow-down"
-          class="transition-transform group-open:rotate-180"
+          name="ic:round-plus"
+          class="transition-transform group-open:rotate-45"
         />
         {{ $t('forms.more') }}
       </summary>
@@ -179,14 +177,14 @@ defineExpose({
     <div
       v-if="buttonLabel"
       :class="{
-        'sticky bottom-0 z-10 -mx-4 -mb-4 px-4 py-3 bg-white border-t':
+        'sticky bottom-0 z-10 -mx-5 md:-mx-8 -mb-5 md:-mb-6 px-5 md:px-8 py-4 bg-white border-t-2 border-ink/10':
           stickyButton,
       }"
     >
       <Action
         button
         type="submit"
-        :class="{ 'w-full': stickyButton }"
+        class="w-full"
         :disabled="!ready || submitting"
       >
         <Icon

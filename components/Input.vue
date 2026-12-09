@@ -105,12 +105,11 @@ defineExpose({
           :id="fieldId"
           ref="inputRef"
           :class="[
-            'w-full min-h-6 font-body font-medium text-base/6 bg-transparent appearance-none transition-colors',
-            'placeholder-opacity-100 placeholder-dark-100/30 placeholder:transition-colors',
-            'focus-visible:outline-none focus-visible:placeholder-dark-100/60',
+            'w-full min-h-6 font-medium text-base/6 bg-transparent appearance-none',
+            'placeholder:text-ink-muted/60 focus-visible:outline-none',
             {
-              'text-dark-100/60 group-hover:placeholder-dark-100/60': !disabled,
-              'text-dark-100/30': disabled,
+              'text-ink': !disabled,
+              'text-ink/40': disabled,
               'h-24': isTextarea,
             },
           ]"

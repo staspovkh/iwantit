@@ -64,7 +64,6 @@ export const getEntities = async (
         ascending: false,
         referencedTable: child.table,
       })
-      .limit(1, { referencedTable: child.table })
   }
 
   if (ids?.length) {

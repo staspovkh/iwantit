@@ -59,7 +59,7 @@ defineExpose({
       ]"
     >
       <span v-if="fancy && label" class="font-bold self-center">
-        <span v-if="required" class="text-error">* </span>
+        <span v-if="required" class="text-danger">* </span>
         {{ $t(label) }}
       </span>
       <input
@@ -82,18 +82,18 @@ defineExpose({
         v-if="fancy"
         :class="[
           'flex items-center gap-2 text-sm',
-          'font-semibold rounded-full peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500',
+          'font-bold rounded-full peer-focus-visible:ring-2 peer-focus-visible:ring-primary',
         ]"
       >
         <span
           :class="[
-            'relative inline-flex w-11 h-6 shrink-0 rounded-full transition-colors',
-            reactiveChecked ? 'bg-green-600' : 'bg-gray-300',
+            'relative inline-flex w-12 h-7 shrink-0 rounded-full border-2 border-ink transition-colors',
+            reactiveChecked ? 'bg-mint' : 'bg-bg-deep',
           ]"
         >
           <span
             :class="[
-              'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform',
+              'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white border-2 border-ink transition-transform',
               { 'translate-x-5': reactiveChecked },
             ]"
           />
@@ -105,17 +105,13 @@ defineExpose({
       <template v-else>
         <div
           :class="[
-            'flex w-6 h-6 min-w-[1.5rem] items-center justify-center border-2 rounded',
+            'flex w-6 h-6 min-w-[1.5rem] items-center justify-center border-2 rounded-[7px]',
             {
-              'bg-light-100 border-black/70':
-                !reactiveChecked && !disabled && !error,
-              'bg-black/70 border-transparent text-white':
+              'bg-white border-ink': !reactiveChecked && !disabled && !error,
+              'bg-primary border-ink text-white':
                 reactiveChecked && !disabled && !error,
-              'bg-black/10 border-black/30':
-                disabled && !reactiveChecked && !error,
-              'bg-black/10 border-transparent':
-                disabled && reactiveChecked && !error,
-              'border-error': error,
+              'bg-bg-deep border-ink/40': disabled && !error,
+              'border-danger': error,
             },
           ]"
         >
@@ -123,19 +119,22 @@ defineExpose({
             name="ic:outline-check"
             :class="{
               'text-transparent': !reactiveChecked,
-              'text-light-100': reactiveChecked && !disabled,
-              'text-black/30': reactiveChecked && disabled,
+              'text-white': reactiveChecked && !disabled,
+              'text-ink/30': reactiveChecked && disabled,
             }"
           />
         </div>
         <span v-if="label" class="self-center font-bold">
-          <span v-if="required" class="text-error">* </span>
+          <span v-if="required" class="text-danger">* </span>
           {{ $t(label) }}
         </span>
       </template>
     </label>
-    <p v-if="caption" class="mt-2 text-sm text-black/60">{{ $t(caption) }}</p>
-    <div v-if="error && errorMessage" class="mt-2 font-bold text-error ml-8">
+    <p v-if="caption" class="mt-2 text-sm text-ink-muted">{{ $t(caption) }}</p>
+    <div
+      v-if="error && errorMessage"
+      class="mt-2 text-sm font-bold text-danger ml-8"
+    >
       {{ errorMessage }}
     </div>
   </div>

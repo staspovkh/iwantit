@@ -5,11 +5,18 @@ const props = defineProps<{
   button?: boolean
   secondary?: boolean
   small?: boolean
+  // Other button colours from the «Свято» palette
+  variant?: 'sun' | 'danger'
 }>()
 const componentName = computed(() => {
   return props.to ? resolveComponent('NuxtLink') : 'button'
 })
-const primary = computed(() => !props.secondary)
+const buttonClass = computed(() => {
+  if (!props.button) return ''
+  if (props.variant === 'sun') return 'btn-sun'
+  if (props.variant === 'danger') return 'btn-danger'
+  return props.secondary ? 'btn-secondary' : 'btn-primary'
+})
 const isExternal = computed(
   () =>
     typeof props.to === 'string' &&
@@ -23,21 +30,12 @@ const isExternal = computed(
     :is="componentName"
     :to="to"
     :class="[
-      'cursor-pointer flex items-center gap-2 transition-all duration-300',
-      'disabled:pointer-events-none',
+      buttonClass,
       {
-        '[text-align:inherit] hover:text-sky-800 disabled:opacity-30': !button,
-        'font-semibold text-base/none tracking-wide text-center': button,
-        'py-1.5 justify-center rounded-lg': button,
-        'px-3 min-h-[2rem]': button && small,
-        'px-5.5 min-h-[3rem]': button && !small,
-        'bg-stone-600 text-white': button && primary,
-        'hover:bg-stone-800 hover:shadow-xl': button && primary,
-        'disabled:bg-black/10 disabled:text-black/30 disabled:shadow-none':
-          button && primary,
-        'border-1 border-black/10 text-stone-800': button && secondary,
-        'bg-white hover:bg-white/50': button && secondary,
-        'disabled:border-black/10 disabled:text-black/30': button && secondary,
+        'btn-sm': button && small,
+        'cursor-pointer flex items-center gap-2 transition-colors': !button,
+        'hover:text-primary disabled:opacity-30 disabled:pointer-events-none':
+          !button,
       },
     ]"
     :target="isExternal ? '_blank' : undefined"

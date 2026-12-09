@@ -58,7 +58,7 @@ definePageMeta({
 </script>
 <template>
   <WishlistLayout :title="$t('bookmarklet.addTitle')" :loading="loading">
-    <div v-if="!parsing" class="max-w-3xl mx-auto">
+    <div v-if="!parsing" class="max-w-[1060px] card p-5 md:p-8">
       <p v-if="!wishlists.length" class="text-center">
         {{ $t('bookmarklet.noWishlists') }}
         <Action class="underline" :to="localePath('/account')">
@@ -67,27 +67,22 @@ definePageMeta({
       </p>
       <template v-else>
         <label class="block mb-6">
-          <span class="block mb-2 font-bold">
+          <span class="field-label">
             {{ $t('bookmarklet.wishlist') }}
           </span>
-          <select
-            v-model="wishlistId"
-            :class="[
-              'w-full px-3 py-[0.6875rem] border rounded-lg bg-white',
-              'border-black/30 focus:border-black/70 outline-none',
-            ]"
-          >
+          <select v-model="wishlistId" class="field-input md:max-w-[440px]">
             <option v-for="w in wishlists" :key="w.id" :value="w.id">
               {{ w.name }}
             </option>
           </select>
         </label>
-        <p v-if="failed" class="mb-6 text-red-600">
+        <p v-if="failed" role="alert" class="mb-6 font-bold text-danger">
           {{ $t('bookmarklet.saveError') }}
         </p>
         <WishlistItemForm
           :item="item"
           :submitting="itemLoading"
+          inline
           @submitted="submit($event)"
         />
       </template>
