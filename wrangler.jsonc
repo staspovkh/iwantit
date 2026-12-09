@@ -8,7 +8,10 @@
   // account; wrangler creates the DNS record and certificate on deploy.
   // Keep the workers.dev URL on too; wrangler turns it off when routes are set.
   "workers_dev": true,
-  "routes": [{ "pattern": "iwantit.com.ua", "custom_domain": true }],
+  "routes": [
+    { "pattern": "iwantit.com.ua", "custom_domain": true },
+    { "pattern": "www.iwantit.com.ua", "custom_domain": true }
+  ],
   "assets": {
     "directory": ".output/public",
     "binding": "ASSETS"
