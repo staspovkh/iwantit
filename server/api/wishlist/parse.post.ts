@@ -137,36 +137,19 @@ const fetchPageHTML = async (url: string) => {
   return result as string | undefined
 }
 
-const scrapPageHTML = async (url: string) => {
-  try {
-    const { page } = await hubBrowser()
-    await page.goto(url, { waitUntil: 'domcontentloaded' })
-    const result = await page.content()
-    return result
-  } catch (err) {
-    console.error('Hub browser failed, falling back to fetch', err)
-  }
-
-  return undefined
-}
-
 export default defineEventHandler(async (event) => {
   const { url } = await readValidatedBody(event, bodySchema.parse)
 
-  const handlers = [fetchPageHTML, scrapPageHTML]
+  // Plain fetch first; fall back to a headless browser for JS-rendered pages.
+  const handlers = [fetchPageHTML, (url: string) => renderPageHTML(event, url)]
 
-  while (handlers.length) {
-    const handler = handlers.shift()
-    if (handler) {
-      const result = await handler(url)
-      const payload = parsePageHTML(result)
+  for (const handler of handlers) {
+    const payload = parsePageHTML(await handler(url))
 
-      if (Object.values(payload).some((value) => value)) {
-        return {
-          ok: true,
-          payload,
-          result,
-        }
+    if (Object.values(payload).some((value) => value)) {
+      return {
+        ok: true,
+        payload,
       }
     }
   }

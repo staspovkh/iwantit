@@ -1,21 +1,16 @@
-ARG NODE_VERSION=20.14.0
+ARG NODE_VERSION=22
 
 # Create build stage
 FROM node:${NODE_VERSION}-slim AS build
 
-# Enable pnpm
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
-
 # Set the working directory inside the container
 WORKDIR /app
 
-# Copy package.json and pnpm-lock.yaml files to the working directory
-COPY ./package.json /app/
+# Copy package manifests to the working directory
+COPY ./package.json ./package-lock.json /app/
 
-## Install dependencies
-RUN npm install --shamefully-hoist
+# Install dependencies
+RUN npm ci
 
 # Copy the rest of the application files to the working directory
 COPY . ./
@@ -34,7 +29,9 @@ COPY --from=build /app/.output ./
 
 # Define environment variables
 ENV HOST=0.0.0.0 NODE_ENV=production
-ENV NODE_ENV=production
+
+# Optional: Cloudflare Browser Rendering REST API for the link parser fallback
+# ENV NUXT_CLOUDFLARE_ACCOUNT_ID= NUXT_CLOUDFLARE_API_TOKEN=
 
 # Expose the port the application will run on
 EXPOSE 3000

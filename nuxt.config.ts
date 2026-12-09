@@ -14,11 +14,22 @@ export default defineNuxtConfig({
     experimental: {
       openAPI: true,
     },
+    // Default preset is node-server (Docker / `node .output/server/index.mjs`).
+    // Cloudflare Workers builds set NITRO_PRESET=cloudflare_module.
+    cloudflare: {
+      nodeCompat: true,
+      deployConfig: false,
+    },
+  },
+  runtimeConfig: {
+    // Browser Rendering REST API, used by the parse fallback outside Workers.
+    // Set via NUXT_CLOUDFLARE_ACCOUNT_ID / NUXT_CLOUDFLARE_API_TOKEN.
+    cloudflareAccountId: '',
+    cloudflareApiToken: '',
   },
   css: ['~/assets/css/main.css'],
 
   modules: [
-    '@nuxthub/core',
     '@nuxtjs/supabase',
     '@nuxt/eslint',
     '@nuxt/icon',
@@ -27,9 +38,6 @@ export default defineNuxtConfig({
     'nuxt-vue3-google-signin',
     '@nuxtjs/i18n',
   ],
-  hub: {
-    browser: true,
-  },
   supabase: {
     url: 'https://tbzwihzocmryrnxazqng.supabase.co',
     // eslint-disable-next-line max-len

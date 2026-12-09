@@ -4,9 +4,12 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
+    "build:cloudflare": "NITRO_PRESET=cloudflare_module nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "preview:cloudflare": "npm run build:cloudflare && wrangler dev",
+    "deploy": "npm run build:cloudflare && wrangler deploy",
     "postinstall": "nuxt prepare",
     "docker:build": "docker build -t iwantit .",
     "docker:run": "docker run iwantit",
@@ -20,7 +23,6 @@
     "@nuxt/icon": "^2.1.0",
     "@nuxt/image": "^2.0.0",
     "@nuxt/scripts": "^0.13.0",
-    "@nuxthub/core": "^0.9.0",
     "@nuxtjs/i18n": "^10.2.0",
     "@nuxtjs/supabase": "^2.0.1",
     "@tailwindcss/vite": "^4.1.17",
@@ -30,7 +32,6 @@
     "node-html-parser": "^7.0.1",
     "nuxt": "^4.2.1",
     "nuxt-vue3-google-signin": "^0.0.13",
-    "puppeteer": "^24.29.1",
     "sortablejs": "^1.15.6",
     "tailwindcss": "^4.1.17",
     "typescript": "^5.9.3",
@@ -44,6 +45,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
     "eslint-plugin-vue": "^10.5.1",
-    "supabase": "^2.54.11"
+    "supabase": "^2.54.11",
+    "wrangler": "^4.172.1"
   }
 }
