@@ -40,6 +40,8 @@ export interface InputTemplate {
   error?: boolean
   errorMessage?: string
   inputSize?: 'small' | 'medium' | 'tiny'
+  // Takes half a row in a form, next to another half field
+  half?: boolean
 }
 
 export interface InputText extends InputTemplate {

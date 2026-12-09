@@ -117,7 +117,13 @@ const applyTagFromQuery = () => {
 }
 
 onMounted(async () => {
+  // A list cached from an earlier visit shows at once and is then refreshed
+  // in the background, so changes made elsewhere (e.g. renamed tags) show up
+  const cached = Boolean(wishlist.value)
   notFound.value = !(await getWishlist())
+  if (cached) {
+    getWishlist(true, true)
+  }
   loaded.value = true
   applyTagFromQuery()
 })

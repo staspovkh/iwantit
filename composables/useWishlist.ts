@@ -5,6 +5,9 @@ type WishlistExt = Wishlist & {
   tag?: WishlistTag[]
 }
 
+const isUuid = (value: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+
 export function useWishlist(wishlistIdOrSlug: string) {
   const {
     addReservation,
@@ -18,10 +21,11 @@ export function useWishlist(wishlistIdOrSlug: string) {
   const wishlistLoading = ref(false)
   const { t } = useI18n()
 
-  // Resolves to whether the list exists and the viewer may see it
-  const getWishlist = async (force?: boolean) => {
+  // Resolves to whether the list exists and the viewer may see it.
+  // `silent` refreshes in the background without the loading state
+  const getWishlist = async (force?: boolean, silent?: boolean) => {
     if (!wishlist.value || force) {
-      wishlistLoading.value = true
+      wishlistLoading.value = !silent
       try {
         const { payload } = await $fetch(`/api/wishlist`, {
           method: 'POST',
@@ -42,7 +46,7 @@ export function useWishlist(wishlistIdOrSlug: string) {
 
   const {
     loading: itemLoading,
-    entities: wishlistItems,
+    entities: rawItems,
     update: updateItemEntity,
     add: addItemEntity,
     remove: removeItem,
@@ -71,8 +75,33 @@ export function useWishlist(wishlistIdOrSlug: string) {
       wishlistLoading.value || itemLoading.value || reservationLoading.value,
   )
 
+  // Items keep tag names for display; a saved item comes back from the
+  // server with tag ids, so map those to names here
+  const tagName = (value: string) =>
+    wishlist.value?.tag?.find((tag) => tag.id === value)?.name ?? value
+  const wishlistItems = computed(() =>
+    rawItems.value.map((item) => ({
+      ...item,
+      tag: item.tag?.map(tagName),
+    })),
+  )
+  const hasUnknownTags = () =>
+    rawItems.value.some((item) =>
+      item.tag?.some(
+        (value) =>
+          isUuid(value) && !wishlist.value?.tag?.some((t) => t.id === value),
+      ),
+    )
+
+  const { getTags } = useTags()
   const addItem = async (item: Partial<WishlistItem>) => {
-    return addItemEntity({ ...item, wishlist: wishlist.value?.id })
+    const ok = await addItemEntity({ ...item, wishlist: wishlist.value?.id })
+    // A tag created with this item: reload the list's tags (for the filters
+    // and names) and the owner's tag list (for the form)
+    if (ok && hasUnknownTags()) {
+      await Promise.all([getWishlist(true), getTags(true)])
+    }
+    return ok
   }
 
   const categoryId = ref<string | undefined>()

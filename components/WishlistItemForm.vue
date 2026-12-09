@@ -9,12 +9,12 @@ const defaultModel = {
   price: '',
   currency: 'UAH',
   level: '0',
-  description: '',
   picture: '',
+  description: '',
   brand: '',
   tag: [],
 }
-const moreFields = ['brand', 'description', 'tag', 'picture']
+const moreFields = ['brand', 'description', 'tag']
 
 const item2Form = (item?: Partial<WishlistItem>) => {
   const result = entityToForm<Omit<WishlistItem, 'id'>>(item)
@@ -43,8 +43,8 @@ const props = defineProps<{
 const formRef = ref<{ ready: boolean }>()
 const formId = 'form-wishlist-item'
 const stickyFooterClass = [
-  'sticky bottom-0 z-10 -mx-5 md:-mx-8 -mb-5 md:-mb-6 mt-2',
-  'px-5 md:px-8 py-4 bg-white border-t-2 border-ink/10',
+  'sticky bottom-0 z-10 -mx-5 md:-mx-8 -mb-5 md:-mb-4 mt-2',
+  'px-5 md:px-8 py-3.5 md:py-3 bg-white border-t-2 border-ink/10',
 ].join(' ')
 
 const { model, updateModel } = useEntityForm<typeof defaultModel>(
@@ -54,6 +54,8 @@ const { model, updateModel } = useEntityForm<typeof defaultModel>(
 const { tags, getTags } = useTags()
 
 const fieldsExt = computed(() => ({
+  price: { half: true },
+  currency: { half: true },
   tag: {
     options: tags.value.map((tag) => ({
       label: tag.name ?? tag.id,
@@ -61,6 +63,47 @@ const fieldsExt = computed(() => ({
     })),
   },
 }))
+
+// Own photo upload. Files uploaded here but not saved with the item are
+// deleted when the form closes; the server deletes the replaced one on save
+const { uploading, upload, remove: removePictures } = usePictureUpload()
+const fileInput = ref<HTMLInputElement>()
+const uploadError = ref(false)
+const sessionUploads = new Set<string>()
+let formSubmitted = false
+
+const pickPicture = () => fileInput.value?.click()
+
+const onPictureChosen = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) {
+    return
+  }
+  uploadError.value = false
+  try {
+    const url = await upload(file)
+    const previous = model.picture
+    sessionUploads.add(url)
+    updateModel({ picture: url })
+    if (previous && sessionUploads.has(previous)) {
+      sessionUploads.delete(previous)
+      removePictures([previous])
+    }
+  } catch {
+    uploadError.value = true
+  }
+}
+
+onBeforeUnmount(() => {
+  const unused = [...sessionUploads].filter(
+    (url) => !formSubmitted || url !== model.picture,
+  )
+  if (unused.length) {
+    removePictures(unused)
+  }
+})
 
 const itemLoading = ref(false)
 const parseError = ref(false)
@@ -121,6 +164,7 @@ const previewItem = computed<WishlistItem>(() => ({
 }))
 
 const submitForm = (data: typeof defaultModel) => {
+  formSubmitted = true
   const formData = {
     ...data,
     picture: data.picture ? [data.picture] : undefined,
@@ -141,41 +185,28 @@ onMounted(() => {
     <div
       class="md:grid md:grid-cols-[minmax(0,1fr)_340px] md:items-start md:gap-8"
     >
-      <!-- Phones: a compact preview row above the form -->
+      <!-- Phones: the real tile at the size friends see it in the
+           two-column grid, with the caption beside it -->
       <div
-        class="md:hidden flex items-center gap-3 mb-5 p-2.5 pr-4 bg-bg border-2 border-ink rounded-[18px]"
+        class="md:hidden flex items-start gap-4 mb-5 p-3 bg-bg border-2 border-ink rounded-[18px]"
         aria-hidden="true"
       >
-        <span
-          :class="[
-            'w-[72px] h-[72px] shrink-0 border-2 border-ink rounded-[12px] overflow-hidden',
-            itemColor(index),
-            { 'animate-pulse': itemLoading },
-          ]"
-        >
-          <Image
-            v-if="previewItem.picture?.[0]"
-            class="w-full h-full"
-            :src="previewItem.picture[0]"
-            alt=""
-          />
-        </span>
-        <span class="min-w-0">
-          <span
-            class="block text-[11px] font-bold uppercase tracking-wide text-ink-muted"
+        <WishlistItemPreview
+          class="w-[150px] shrink-0"
+          :item="previewItem"
+          :index="index"
+          :loading="itemLoading"
+        />
+        <div class="min-w-0 pt-1">
+          <p
+            class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-muted"
           >
             {{ $t('item.previewLabel') }}
-          </span>
-          <span class="block font-bold text-sm/5 line-clamp-2">
-            {{ previewItem.name || $t('item.previewEmpty') }}
-          </span>
-          <span
-            v-if="formatPrice(previewItem.price, previewItem.currency)"
-            class="block font-display font-bold"
-          >
-            {{ formatPrice(previewItem.price, previewItem.currency) }}
-          </span>
-        </span>
+          </p>
+          <p class="mt-2 text-sm text-ink-muted">
+            {{ $t('item.previewCaption') }}
+          </p>
+        </div>
       </div>
       <div>
         <p
@@ -204,7 +235,7 @@ onMounted(() => {
           <template #link-action>
             <button
               type="button"
-              class="btn-sun btn-sm shrink-0 -my-1 -mr-2 !px-3 !py-1.5 whitespace-nowrap"
+              class="btn-sun btn-sm shrink-0 -my-1.5 -mr-2 !px-3 !py-1.5 whitespace-nowrap"
               :disabled="!model.link"
               :title="$t('forms.link.parse')"
               @click="updateModelFromUrl(model.link)"
@@ -224,11 +255,55 @@ onMounted(() => {
               }}</span>
             </button>
           </template>
+          <template #picture-action>
+            <button
+              type="button"
+              class="btn-sun btn-sm shrink-0 -my-1.5 -mr-2 !px-3 !py-1.5 whitespace-nowrap"
+              :disabled="uploading"
+              @click="pickPicture()"
+            >
+              <Icon
+                :name="
+                  uploading
+                    ? 'ic:baseline-autorenew'
+                    : 'ic:outline-add-photo-alternate'
+                "
+                :class="{ 'animate-spin': uploading }"
+                size="18"
+              />
+              {{ $t('forms.picture.upload') }}
+            </button>
+            <input
+              ref="fileInput"
+              type="file"
+              accept="image/*"
+              class="hidden"
+              @change="onPictureChosen"
+            />
+          </template>
+          <template #picture-after>
+            <p
+              v-if="uploading || uploadError"
+              :role="uploadError ? 'alert' : 'status'"
+              :class="[
+                '-mt-2 mb-5 text-sm font-semibold',
+                uploadError ? 'text-danger' : 'text-ink-muted',
+              ]"
+            >
+              {{
+                $t(
+                  uploadError
+                    ? 'forms.picture.uploadError'
+                    : 'forms.picture.uploading',
+                )
+              }}
+            </p>
+          </template>
           <template #link-after>
             <p
               v-if="parsed"
               role="status"
-              class="flex items-start gap-2 -mt-3 mb-6 font-semibold text-success-text"
+              class="flex items-start gap-2 -mt-2 mb-5 font-semibold text-success-text"
             >
               <Icon
                 name="ic:round-check-circle"
@@ -241,7 +316,10 @@ onMounted(() => {
         </Form>
       </div>
       <aside
-        class="hidden md:block sticky top-24 p-6 bg-bg border-2 border-ink rounded-[24px]"
+        :class="[
+          'hidden md:block sticky top-[calc(var(--modal-sticky-top,0px)+1rem)]',
+          'p-6 bg-bg border-2 border-ink rounded-[24px]',
+        ]"
       >
         <p
           class="text-xs font-extrabold uppercase tracking-[0.12em] text-ink-muted"

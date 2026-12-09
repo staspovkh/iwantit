@@ -8,7 +8,7 @@ defineOptions({
 const props = defineProps<InputTemplate>()
 
 const inputClassName = computed(() => [
-  'group relative px-4 py-3 flex items-center gap-3 border-2 rounded-[14px] transition-shadow',
+  'group relative px-4 py-2.5 flex items-center gap-3 border-2 rounded-[14px] transition-shadow',
   {
     'bg-white border-ink focus-within:shadow-pop-sm':
       !props.error && !props.disabled,
@@ -23,7 +23,7 @@ const inputClassName = computed(() => [
 
 <template>
   <div :class="$attrs.class">
-    <label v-if="label" class="field-label mb-2" :for="fieldId">
+    <label v-if="label" class="field-label mb-1.5" :for="fieldId">
       {{ $t(label) }}
       <span v-if="required" class="text-danger">*</span>
     </label>

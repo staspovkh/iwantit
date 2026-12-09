@@ -24,7 +24,7 @@ watch(
     role="dialog"
     aria-modal="true"
     aria-labelledby="reserved-title"
-    class="fixed inset-0 z-50 overflow-y-auto bg-primary text-white"
+    class="fixed inset-0 z-50 overflow-y-auto scrollbar-fun scrollbar-fun-light bg-primary text-white"
     @keydown.esc="$emit('close')"
   >
     <Confetti />

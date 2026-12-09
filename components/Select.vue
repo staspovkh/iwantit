@@ -87,11 +87,11 @@ const multiselectClasses = computed(() => {
       (isDisabled ? 'bg-bg-deep border-ink/40 ' : '') +
       (isError ? 'bg-pink/15 border-danger ' : ''),
     containerDisabled: '',
-    containerOpen: 'rounded-b-none',
-    containerOpenTop: 'rounded-t-none',
+    containerOpen: '',
+    containerOpenTop: '',
     containerActive: '',
     wrapper:
-      'relative w-full flex items-center outline-none' +
+      'relative w-full min-h-11 flex items-center outline-none' +
       (props.disabled ? '' : ' cursor-pointer'),
     singleLabel:
       'flex items-center absolute inset-0 pl-4 pr-8 pointer-events-none',
@@ -114,32 +114,31 @@ const multiselectClasses = computed(() => {
     clear: '',
     clearIcon: '',
     spinner: '',
+    // A separate floating panel: same 2px ink border and radius as the
+    // field, outer edges aligned with it, and the hard «Свято» shadow
     dropdown:
-      'absolute -inset-x-px z-20 overflow-auto flex flex-col gap-3 max-h-[15rem] ' +
-      'border-x-2 border-ink bg-white ' +
-      'before:block before:h-px before:bg-ink/10 before:sticky after:block ' +
-      (props.top
-        ? 'bottom-full border-t-2 rounded-t-[14px] before:order-1 after:-order-1'
-        : 'top-full border-b-2 rounded-b-[14px]'),
+      'absolute -inset-x-0.5 z-20 overflow-auto scrollbar-fun max-h-[15rem] p-1.5 ' +
+      'bg-white border-2 border-ink rounded-[14px] shadow-pop ' +
+      (props.top ? 'bottom-full mb-2.5' : 'top-full mt-2.5'),
     dropdownTop: '',
     dropdownHidden: 'hidden',
-    options: 'flex flex-col p-0 list-none',
+    options: 'flex flex-col gap-0.5 p-0 list-none',
     optionsTop: '',
     option:
-      'flex items-center justify-between gap-2 px-4 py-2 cursor-pointer ' +
-      'after:h-2.5 after:w-1.5 after:rotate-45',
+      'flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] cursor-pointer ' +
+      'after:h-2.5 after:w-1.5 after:-mt-0.5 after:mr-1 after:rotate-45',
     optionPointed: 'bg-bg text-ink',
     optionSelected:
-      'font-bold text-ink after:border-b-2 after:border-r-2 after:border-primary',
+      'bg-lavender font-bold text-ink after:border-b-2 after:border-r-2 after:border-ink',
     optionDisabled: 'text-ink/30 cursor-not-allowed',
     optionSelectedPointed:
-      'bg-bg font-bold text-ink after:border-b-2 after:border-r-2 after:border-primary',
+      'bg-lavender font-bold text-ink after:border-b-2 after:border-r-2 after:border-ink',
     optionSelectedDisabled:
       'font-bold text-ink/30 cursor-not-allowed after:border-b-2 after:border-r-2',
     noOptions: 'px-4',
-    noResults: 'px-4 ' + (props.top ? 'mb-3' : 'mt-3'),
+    noResults: 'px-3 py-2 text-ink-muted',
     fakeInput: 'sr-only',
-    spacer: 'h-[3.25rem] -my-0.5',
+    spacer: 'h-12 -my-0.5',
     assist: 'sr-only',
   }
 })
@@ -172,7 +171,6 @@ defineExpose({
         ref="multiselect"
         v-model="selectModel"
         :class="[
-          'asf-scrollbar',
           'text-left font-medium outline-none select-none',
           {
             'md:max-w-[18.75rem]': inputSize === 'medium',

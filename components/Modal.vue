@@ -18,6 +18,66 @@ const { t } = useI18n()
 const { confirm } = useConfirm()
 
 const dialogRef = ref<HTMLElement>()
+const scrollRef = ref<HTMLElement>()
+// Room the scrollbar leaves at the ends: the sticky header/footer, or at
+// least the rounded corner
+const CORNER_INSET = 28
+let insetObserver: ResizeObserver | undefined
+let insetMutations: MutationObserver | undefined
+
+const updateScrollbarInsets = () => {
+  const el = scrollRef.value
+  if (!el) {
+    return
+  }
+  const sticky = (edge: 'top' | 'bottom') =>
+    Array.from(el.querySelectorAll<HTMLElement>(`.sticky.${edge}-0`))
+      .filter((node) => node.offsetParent !== null)
+      .reduce((max, node) => Math.max(max, node.offsetHeight), 0)
+  // Sticky content inside (the form preview) sits right under the header
+  el.style.setProperty('--modal-sticky-top', `${sticky('top')}px`)
+  el.style.setProperty(
+    '--scrollbar-inset-top',
+    `${Math.max(CORNER_INSET, sticky('top') + 6)}px`,
+  )
+  el.style.setProperty(
+    '--scrollbar-inset-bottom',
+    `${Math.max(CORNER_INSET, sticky('bottom') + 6)}px`,
+  )
+}
+
+const watchScrollbarInsets = () => {
+  const el = scrollRef.value
+  if (!el || typeof ResizeObserver === 'undefined') {
+    return
+  }
+  const observeSticky = () => {
+    insetObserver?.disconnect()
+    el.querySelectorAll('.sticky').forEach((node) =>
+      insetObserver?.observe(node),
+    )
+    updateScrollbarInsets()
+  }
+  insetObserver = new ResizeObserver(updateScrollbarInsets)
+  insetMutations = new MutationObserver(observeSticky)
+  insetMutations.observe(el, { childList: true, subtree: true })
+  observeSticky()
+}
+
+const unwatchScrollbarInsets = () => {
+  insetObserver?.disconnect()
+  insetMutations?.disconnect()
+  insetObserver = undefined
+  insetMutations = undefined
+}
+
+// The panel exists only while open (also when it is open on page load)
+watch(scrollRef, (el) => {
+  unwatchScrollbarInsets()
+  if (el) {
+    watchScrollbarInsets()
+  }
+})
 const titleId = useId()
 // Set once the user types into a form inside the modal, so that an
 // accidental backdrop tap or Escape doesn't throw their input away
@@ -111,6 +171,7 @@ watch(
 onBeforeUnmount(() => {
   if (import.meta.client) {
     document.removeEventListener('keydown', onKeydown)
+    unwatchScrollbarInsets()
   }
 })
 </script>
@@ -119,7 +180,7 @@ onBeforeUnmount(() => {
     v-if="open"
     :class="[
       'fixed inset-0 z-40 flex items-end md:items-center justify-center',
-      'md:p-8 bg-ink/60',
+      'md:px-8 md:py-7 bg-ink/60',
     ]"
     @click="requestClose()"
   >
@@ -141,8 +202,9 @@ onBeforeUnmount(() => {
       @input="dirty = true"
     >
       <div
+        ref="scrollRef"
         :class="[
-          'max-h-[92dvh] md:max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain',
+          'max-h-[92dvh] md:max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain scrollbar-fun',
           'bg-white border-2 border-b-0 md:border-b-2 border-ink',
           'rounded-t-[28px] md:rounded-[32px] md:shadow-pop-xl',
         ]"
@@ -158,7 +220,7 @@ onBeforeUnmount(() => {
           v-if="title"
           :class="[
             'sticky top-0 z-10 bg-white border-b-2 border-ink/10',
-            'px-5 md:px-8 pt-5 md:pt-6 pb-4 pr-16 md:pr-8',
+            'px-5 md:px-8 pt-5 md:pt-4 pb-3.5 md:pb-3 pr-16 md:pr-8',
           ]"
         >
           <div class="md:hidden flex justify-center -mt-2 mb-3">
@@ -171,14 +233,14 @@ onBeforeUnmount(() => {
             {{ $t(title) }}
           </p>
         </div>
-        <div :class="{ 'px-5 md:px-8 py-5 md:py-6': !bare }">
+        <div :class="{ 'px-5 md:px-8 py-5 md:py-4': !bare }">
           <slot />
         </div>
         <div
           v-if="$slots.footer"
           :class="[
             'sticky bottom-0 z-10 bg-white border-t-2 border-ink/10',
-            'px-5 md:px-8 py-4 flex justify-end gap-3',
+            'px-5 md:px-8 py-3.5 md:py-3 flex justify-end gap-3',
           ]"
         >
           <slot name="footer" />

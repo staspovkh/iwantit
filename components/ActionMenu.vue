@@ -11,6 +11,33 @@ defineProps<{
 
 const open = ref(false)
 const rootRef = ref<HTMLElement>()
+const menuRef = ref<HTMLElement>()
+// The menu hangs from the button's right edge, below it; near a screen edge
+// it switches to the left edge and/or opens upwards to stay in view
+const alignLeft = ref(false)
+const openUp = ref(false)
+const EDGE = 8
+
+const placeMenu = async () => {
+  alignLeft.value = false
+  openUp.value = false
+  await nextTick()
+  const button = rootRef.value?.getBoundingClientRect()
+  const menu = menuRef.value?.getBoundingClientRect()
+  if (!button || !menu) {
+    return
+  }
+  const viewportWidth = document.documentElement.clientWidth
+  if (menu.left < EDGE && button.left + menu.width <= viewportWidth - EDGE) {
+    alignLeft.value = true
+  }
+  if (
+    menu.bottom > window.innerHeight - EDGE &&
+    button.top - menu.height - EDGE >= 0
+  ) {
+    openUp.value = true
+  }
+}
 const menuId = useId()
 
 const close = () => {
@@ -30,6 +57,7 @@ const onKeydown = (event: KeyboardEvent) => {
 
 watch(open, (value) => {
   if (value) {
+    placeMenu()
     document.addEventListener('click', onDocumentClick)
     document.addEventListener('keydown', onKeydown)
   } else {
@@ -75,9 +103,12 @@ const select = (item: ActionMenuItem) => {
     <ul
       v-if="open"
       :id="menuId"
+      ref="menuRef"
       role="menu"
       :class="[
-        'absolute right-0 z-20 min-w-56 mt-2 p-1.5 bg-white',
+        'absolute z-20 min-w-56 max-w-[calc(100vw-1rem)] p-1.5 bg-white',
+        alignLeft ? 'left-0' : 'right-0',
+        openUp ? 'bottom-full mb-2' : 'top-full mt-2',
         'rounded-[18px] border-2 border-ink shadow-pop font-semibold text-[15px]',
       ]"
     >

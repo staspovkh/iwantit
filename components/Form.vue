@@ -144,16 +144,27 @@ defineExpose({
     @submit.prevent="handleSubmit()"
     @reset.prevent="resetForm()"
   >
-    <template v-for="field in fields" :key="field.name">
-      <FormField v-bind="field" ref="fieldRef" class="mb-6">
-        <template #action><slot :name="`${field.name}-action`" /></template>
-      </FormField>
-      <slot :name="`${field.name}-after`" />
-    </template>
-    <details v-if="moreFields.length" class="group mb-6">
+    <div class="grid grid-cols-2 gap-x-4">
+      <template v-for="field in fields" :key="field.name">
+        <FormField
+          v-bind="field"
+          ref="fieldRef"
+          :class="[
+            'mb-4 min-w-0',
+            'half' in field && field.half ? 'col-span-1' : 'col-span-2',
+          ]"
+        >
+          <template #action><slot :name="`${field.name}-action`" /></template>
+        </FormField>
+        <div v-if="$slots[`${field.name}-after`]" class="col-span-2">
+          <slot :name="`${field.name}-after`" />
+        </div>
+      </template>
+    </div>
+    <details v-if="moreFields.length" class="group mb-1 open:mb-4">
       <summary
         :class="[
-          'inline-flex items-center gap-2 mb-6 px-4 py-2.5 border-2 border-dashed border-ink rounded-[14px]',
+          'inline-flex items-center gap-2 group-open:mb-5 px-4 py-2.5 border-2 border-dashed border-ink rounded-[14px]',
           'font-bold text-primary cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden',
           'hover:bg-bg group-open:border-solid',
         ]"
@@ -169,17 +180,19 @@ defineExpose({
         :key="field.name"
         v-bind="field"
         ref="fieldRef"
-        class="mb-6"
+        class="mb-4"
       >
         <template #action><slot :name="`${field.name}-action`" /></template>
       </FormField>
     </details>
     <div
       v-if="buttonLabel"
-      :class="{
-        'sticky bottom-0 z-10 -mx-5 md:-mx-8 -mb-5 md:-mb-6 px-5 md:px-8 py-4 bg-white border-t-2 border-ink/10':
-          stickyButton,
-      }"
+      :class="
+        stickyButton && [
+          'sticky bottom-0 z-10 -mx-5 md:-mx-8 -mb-5 md:-mb-4',
+          'px-5 md:px-8 py-3.5 md:py-3 bg-white border-t-2 border-ink/10',
+        ]
+      "
     >
       <Action
         button

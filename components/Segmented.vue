@@ -56,7 +56,7 @@ defineExpose({
           :aria-pressed="reactiveValue === option.value"
           :disabled="disabled"
           :class="[
-            'px-2 py-3 rounded-[14px] border-2 border-ink font-bold text-sm/5',
+            'px-2 py-2.5 rounded-[14px] border-2 border-ink font-bold text-sm/5',
             'cursor-pointer transition-colors',
             reactiveValue === option.value
               ? 'bg-ink text-white'

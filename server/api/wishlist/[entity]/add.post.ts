@@ -1,4 +1,5 @@
 import { addEntity } from '~/server/utils/entity'
+import { getItemPictures, removeStoredPictures } from '~/server/utils/pictures'
 
 const skipUserCheck = (type?: string, body?: Record<string, unknown>) => {
   if (type === 'item') {
@@ -33,10 +34,20 @@ export default defineEventHandler(async (event) => {
       body.tag = undefined
     }
   }
-  return await addEntity(
+  const entity = event.context.params?.entity
+  // An owner's edit that changes the picture: remember the old one to delete
+  const oldPictures =
+    entity === 'item' && body.id && 'picture' in body
+      ? await getItemPictures(event, body.id)
+      : []
+  const result = await addEntity(
     event,
-    event.context.params?.entity,
+    entity,
     body,
-    skipUserCheck(event.context.params?.entity, body),
+    skipUserCheck(entity, body),
   )
+  if (result.ok && oldPictures.length) {
+    await removeStoredPictures(event, oldPictures, body.picture ?? [])
+  }
+  return result
 })
