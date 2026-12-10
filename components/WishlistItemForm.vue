@@ -38,6 +38,13 @@ const props = defineProps<{
   index?: number
   // Rendered outside a modal (the bookmarklet page): no sticky footer
   inline?: boolean
+  // Read the shop's page for item.link as soon as the form opens (/my/add):
+  // the form shows at once and fills in, with its usual parsing state.
+  // `parseHtml` is the page markup the bookmarklet sent
+  parseOnMount?: boolean
+  parseHtml?: string
+  // Everything is shown but locked until the page has its data (/my/add)
+  disabled?: boolean
 }>()
 
 const formRef = ref<{ ready: boolean }>()
@@ -53,16 +60,30 @@ const { model, updateModel } = useEntityForm<typeof defaultModel>(
 )
 const { tags, getTags } = useTags()
 
-const fieldsExt = computed(() => ({
-  price: { half: true },
-  currency: { half: true },
-  tag: {
-    options: tags.value.map((tag) => ({
-      label: tag.name ?? tag.id,
-      value: tag.name ?? tag.id,
-    })),
-  },
-}))
+const itemLoading = ref(false)
+
+// While the shop's page is read the fields stay in place, just locked, so
+// nothing jumps when the data arrives
+const locked = computed(() => itemLoading.value || Boolean(props.disabled))
+
+const fieldsExt = computed(() => {
+  const ext: Record<string, Record<string, unknown>> = {
+    price: { half: true },
+    currency: { half: true },
+    tag: {
+      options: tags.value.map((tag) => ({
+        label: tag.name ?? tag.id,
+        value: tag.name ?? tag.id,
+      })),
+    },
+  }
+  if (locked.value) {
+    for (const name of Object.keys(defaultModel)) {
+      ext[name] = { ...ext[name], disabled: true }
+    }
+  }
+  return ext
+})
 
 // Own photo upload. Files uploaded here but not saved with the item are
 // deleted when the form closes; the server deletes the replaced one on save
@@ -105,24 +126,20 @@ onBeforeUnmount(() => {
   }
 })
 
-const itemLoading = ref(false)
 const parseError = ref(false)
-const parsed = ref(false)
 
 const looksLikeUrl = (value: string) =>
   /^https?:\/\/\S+\.\S+/i.test(value.trim())
 
-const updateModelFromUrl = async (url: string) => {
+const updateModelFromUrl = async (url: string, html?: string) => {
   if (!looksLikeUrl(url)) {
     return
   }
   itemLoading.value = true
   parseError.value = false
-  parsed.value = false
-  const item = await parseWishlistItem(url.trim())
+  const item = await parseWishlistItem(url.trim(), html)
   if (item.name || item.picture?.length) {
     updateModel(item2Form(item))
-    parsed.value = true
   } else {
     parseError.value = true
   }
@@ -135,7 +152,6 @@ watch(
   () => model.link,
   (link, previous) => {
     parseError.value = false
-    parsed.value = false
     if (
       looksLikeUrl(link) &&
       link !== props.item?.link &&
@@ -179,6 +195,19 @@ const submitForm = (data: typeof defaultModel) => {
 onMounted(() => {
   getTags()
 })
+
+// The page may hand over the link after the form is already on screen
+if (import.meta.client) {
+  watch(
+    () => (props.parseOnMount ? props.item?.link : undefined),
+    (link) => {
+      if (link) {
+        updateModelFromUrl(link, props.parseHtml)
+      }
+    },
+    { immediate: true },
+  )
+}
 </script>
 <template>
   <div>
@@ -219,24 +248,19 @@ onMounted(() => {
         <Form
           :id="formId"
           ref="formRef"
-          :class="[
-            'transition-opacity duration-300',
-            {
-              'opacity-30 pointer-events-none': itemLoading,
-            },
-          ]"
           :model="model"
           :fields-ext="fieldsExt"
           :more="moreFields"
           :submitting="submitting"
+          :disabled="locked"
           name="wishlist-item"
           @submitted="submitForm($event as typeof defaultModel)"
         >
           <template #link-action>
             <button
               type="button"
-              class="btn-sun btn-sm shrink-0 -my-1.5 -mr-2 !px-3 !py-1.5 whitespace-nowrap"
-              :disabled="!model.link"
+              class="btn-sun btn-sm shrink-0 h-8 !min-h-8 -my-1 -mr-2 !px-3 !py-0 whitespace-nowrap"
+              :disabled="!model.link || locked"
               :title="$t('forms.link.parse')"
               @click="updateModelFromUrl(model.link)"
             >
@@ -258,8 +282,8 @@ onMounted(() => {
           <template #picture-action>
             <button
               type="button"
-              class="btn-sun btn-sm shrink-0 -my-1.5 -mr-2 !px-3 !py-1.5 whitespace-nowrap"
-              :disabled="uploading"
+              class="btn-sun btn-sm shrink-0 h-8 !min-h-8 -my-1 -mr-2 !px-3 !py-0 whitespace-nowrap"
+              :disabled="uploading || locked"
               @click="pickPicture()"
             >
               <Icon
@@ -297,20 +321,6 @@ onMounted(() => {
                     : 'forms.picture.uploading',
                 )
               }}
-            </p>
-          </template>
-          <template #link-after>
-            <p
-              v-if="parsed"
-              role="status"
-              class="flex items-start gap-2 -mt-2 mb-5 font-semibold text-success-text"
-            >
-              <Icon
-                name="ic:round-check-circle"
-                size="20"
-                class="shrink-0 mt-px"
-              />
-              {{ $t('item.parsed') }}
             </p>
           </template>
         </Form>

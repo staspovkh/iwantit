@@ -198,7 +198,7 @@ defineExpose({
         button
         type="submit"
         class="w-full"
-        :disabled="!ready || submitting"
+        :disabled="!ready || submitting || disabled"
       >
         <Icon
           v-if="submitting"

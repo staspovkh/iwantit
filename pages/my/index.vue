@@ -358,6 +358,13 @@ definePageMeta({
           <p class="mt-2 text-ink-soft font-medium">
             {{ $t('bookmarklet.hint') }}
           </p>
+          <NuxtLink
+            to="/p/phone"
+            class="inline-flex items-center gap-2 mt-3 font-bold underline underline-offset-4 hover:text-primary"
+          >
+            <Icon name="ic:outline-phone-iphone" size="20" />
+            {{ $t('bookmarklet.phoneLink') }}
+          </NuxtLink>
         </div>
         <a
           class="btn-primary cursor-grab shrink-0"

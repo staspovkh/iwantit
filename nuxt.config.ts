@@ -60,8 +60,10 @@ export default defineNuxtConfig({
   },
   // Google fonts downloaded at build time and served from our domain: no
   // render-blocking third-party CSS, and metric-matched fallbacks, so the
-  // swap doesn't shift the layout. Not preloaded: on slow mobile connections
-  // preloads compete with the CSS and JS and delay the first paint (measured)
+  // swap doesn't shift the layout. The two main families are preloaded so
+  // the swap from the fallback isn't visible; everything else is left to
+  // the browser (on slow mobile connections preloads compete with the CSS
+  // and JS, so keep this list short)
   fonts: {
     processCSSVariables: true,
     defaults: {
@@ -72,11 +74,13 @@ export default defineNuxtConfig({
       {
         name: 'Onest',
         provider: 'fontsource',
+        preload: true,
         weights: ['400 800'],
       },
       {
         name: 'Unbounded',
         provider: 'fontsource',
+        preload: true,
         weights: ['500 800'],
       },
       // Invitation page only: declared, downloaded just where it's used

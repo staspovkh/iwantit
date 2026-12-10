@@ -84,6 +84,8 @@ export interface Form {
   submitting?: boolean
   more?: string[]
   stickyButton?: boolean
+  // Fields stay visible but can't be used yet (e.g. while a link is read)
+  disabled?: boolean
 }
 
 export type ActionMenuItem = {

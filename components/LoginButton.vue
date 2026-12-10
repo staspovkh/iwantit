@@ -1,12 +1,25 @@
 <script setup lang="ts">
+import type { PendingSave } from '~/composables/useSaved'
+
 // Rendered on the server like any button, so it is there with the first
 // paint; the sign-in itself starts once the page is interactive
-defineProps<{ small?: boolean; variant?: 'sun' }>()
+const props = defineProps<{
+  small?: boolean
+  variant?: 'sun'
+  // Where to come back to after the Google round trip (see codeRedirect)
+  pending?: PendingSave
+}>()
 const { login } = useUser()
+const signIn = () => {
+  if (props.pending) {
+    usePendingSave().set(props.pending)
+  }
+  return login()
+}
 </script>
 <template>
   <!-- eslint-disable max-len -->
-  <Action button :small="small" :variant="variant" @click="login()">
+  <Action button :small="small" :variant="variant" @click="signIn()">
     <svg
       class="w-5 h-5 shrink-0 p-0.5 rounded-full bg-white"
       viewBox="0 0 48 48"
