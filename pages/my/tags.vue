@@ -175,6 +175,12 @@ useSeoMeta({ title: t('account.tags.title') })
             <span class="sr-only sm:hidden">{{ $t('tags.addShort') }}</span>
           </Action>
         </form>
+        <ul
+          v-if="!loaded && !tags.length"
+          class="grid grid-cols-[minmax(0,1fr)] gap-3"
+        >
+          <RowSkeleton :count="4" />
+        </ul>
         <EmptyState
           v-if="loaded && !tags.length"
           icon="ic:outline-sell"

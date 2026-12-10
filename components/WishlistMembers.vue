@@ -85,9 +85,7 @@ const confirmRemove = async (person: { user: string; name: string | null }) => {
         </div>
         <Action
           v-if="!person.owner && (data.isOwner || person.user === user?.id)"
-          button
-          secondary
-          small
+          variant="icon"
           :icon="
             person.user === user?.id ? 'ic:round-logout' : 'ic:round-close'
           "
@@ -100,6 +98,9 @@ const confirmRemove = async (person: { user: string; name: string | null }) => {
       <li v-if="!data.members.length" class="text-sm text-ink-muted">
         {{ $t('members.none') }}
       </li>
+    </ul>
+    <ul v-else class="grid gap-2 mb-5">
+      <RowSkeleton :count="2" round :trailing="false" />
     </ul>
     <template v-if="data?.isOwner">
       <div v-if="data.invites.length" class="mb-5">
@@ -117,17 +118,13 @@ const confirmRemove = async (person: { user: string; name: string | null }) => {
               }}
             </span>
             <Action
-              button
-              secondary
-              small
+              variant="icon"
               icon="ic:outline-content-copy"
               :aria-label="$t('members.copy')"
               @click="copy(item.token)"
             />
             <Action
-              button
-              secondary
-              small
+              variant="icon"
               icon="ic:outline-delete"
               :aria-label="$t('members.revoke')"
               @click="revoke(item.token)"

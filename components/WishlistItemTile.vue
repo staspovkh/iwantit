@@ -128,10 +128,9 @@ const menuItems = computed<ActionMenuItem[]>(() =>
       <Action
         v-if="item.link && !actions && !item.completed && !taken && !preview"
         :to="item.link"
-        :class="[
-          'sm:!hidden absolute top-1 right-1 !flex items-center justify-center w-8 h-8',
-          'bg-white border-2 border-ink rounded-[10px] shadow-pop-xs',
-        ]"
+        variant="icon"
+        small
+        class="sm:!hidden absolute top-1 right-1"
         :title="$t('global.toShop')"
         :aria-label="$t('global.toShop')"
       >
@@ -186,7 +185,8 @@ const menuItems = computed<ActionMenuItem[]>(() =>
         <Action
           v-if="item.link && !actions && !item.completed"
           :to="item.link"
-          class="btn-icon max-sm:!hidden sm:!w-[42px] sm:!h-[42px] !rounded-[12px]"
+          variant="icon"
+          class="max-sm:!hidden"
           :title="$t('global.toShop')"
           :aria-label="$t('global.toShop')"
         >

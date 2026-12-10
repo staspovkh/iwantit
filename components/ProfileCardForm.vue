@@ -242,7 +242,7 @@ const headingClass = 'mb-4 font-display font-bold text-xl'
         />
         <button
           type="button"
-          class="flex items-center justify-center w-11 border-2 border-ink rounded-[14px] cursor-pointer hover:bg-bg"
+          class="btn-icon"
           :aria-label="$t('global.remove')"
           @click="custom.splice(index, 1)"
         >

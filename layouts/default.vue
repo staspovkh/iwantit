@@ -27,10 +27,15 @@ useSeoMeta({
 })
 
 const nav = computed(() => [
-  { to: '/my', label: 'nav.wishlists', exact: true },
-  { to: '/my/saved', label: 'nav.saved' },
-  { to: '/my/profiles', label: 'nav.profile' },
-  { to: '/my/tags', label: 'nav.tags' },
+  {
+    to: '/my',
+    label: 'nav.wishlists',
+    icon: 'ic:outline-card-giftcard',
+    exact: true,
+  },
+  { to: '/my/saved', label: 'nav.saved', icon: 'ic:round-bookmark-border' },
+  { to: '/my/profiles', label: 'nav.profile', icon: 'ic:outline-badge' },
+  { to: '/my/tags', label: 'nav.tags', icon: 'ic:outline-sell' },
 ])
 const isActive = (item: { to: string; exact?: boolean }) =>
   route.path === item.to || (!item.exact && route.path.startsWith(item.to))
@@ -38,9 +43,9 @@ const isActive = (item: { to: string; exact?: boolean }) =>
 <template>
   <div class="flex flex-col min-h-screen">
     <NuxtLoadingIndicator color="#5B3DF5" />
-    <header id="siteHeader">
+    <header id="siteHeader" class="relative">
       <div
-        class="max-w-[1180px] mx-auto px-4 md:px-8 py-4 md:py-6 flex items-center gap-4 md:gap-8"
+        class="max-w-[1180px] mx-auto px-4 md:px-8 h-[76px] md:h-[92px] flex items-center gap-4 md:gap-8"
       >
         <NuxtLink
           :to="user ? '/my' : '/'"
@@ -49,34 +54,11 @@ const isActive = (item: { to: string; exact?: boolean }) =>
         >
           <Logo />
         </NuxtLink>
-        <ClientOnly>
-          <nav
-            v-if="user"
-            class="hidden sm:flex items-center gap-2"
-            :aria-label="$t('nav.label')"
-          >
-            <NuxtLink
-              v-for="item in nav"
-              :key="item.to"
-              :to="item.to"
-              :aria-current="isActive(item) ? 'page' : undefined"
-              :class="[
-                'px-4 py-2 rounded-[12px] border-2 font-bold text-[15px]/5 transition-colors',
-                isActive(item)
-                  ? 'bg-ink text-white border-ink'
-                  : 'border-transparent hover:border-ink',
-              ]"
-            >
-              {{ $t(item.label) }}
-            </NuxtLink>
-          </nav>
-          <UserLogin class="ml-auto" />
-        </ClientOnly>
-      </div>
-      <ClientOnly>
+        <!-- Rendered on the server too (the session is in cookies), so the
+             header has its final height from the first paint -->
         <nav
           v-if="user"
-          class="sm:hidden flex gap-2 px-4 pb-2"
+          class="hidden md:flex items-center gap-2"
           :aria-label="$t('nav.label')"
         >
           <NuxtLink
@@ -85,14 +67,20 @@ const isActive = (item: { to: string; exact?: boolean }) =>
             :to="item.to"
             :aria-current="isActive(item) ? 'page' : undefined"
             :class="[
-              'px-3.5 py-1.5 rounded-[12px] border-2 border-ink font-bold text-sm',
-              isActive(item) ? 'bg-ink text-white' : 'bg-white',
+              'px-4 py-2 rounded-[12px] border-2 font-bold text-[15px]/5 transition-colors',
+              isActive(item)
+                ? 'bg-ink text-white border-ink'
+                : 'border-transparent hover:border-ink',
             ]"
           >
             {{ $t(item.label) }}
           </NuxtLink>
         </nav>
-      </ClientOnly>
+        <div class="flex items-center gap-2 ml-auto">
+          <MobileNav v-if="user" :items="nav" class="md:hidden" />
+          <UserLogin />
+        </div>
+      </div>
     </header>
     <main
       class="flex-1 w-full max-w-[1180px] mx-auto px-4 md:px-8 pt-4 pb-12 md:pt-6 md:pb-20"

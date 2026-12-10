@@ -494,13 +494,11 @@ definePageMeta({
   <div>
     <NotFound v-if="notFound" />
     <div v-else-if="!loaded && !wishlist">
-      <div
-        class="h-[180px] md:h-[220px] mb-8 rounded-[30px] bg-white/60 border-2 border-ink/15 animate-pulse"
-      />
+      <WishlistHeroSkeleton />
       <div
         class="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] sm:gap-7"
       >
-        <TileSkeleton />
+        <WishlistItemSkeleton />
       </div>
     </div>
     <WishlistLayout v-else-if="wishlist" :loading="loading && loaded">
@@ -652,7 +650,7 @@ definePageMeta({
                 >
                   {{ $t('item.addShort') }}
                 </Action>
-                <ActionMenu :items="ownerMenu" />
+                <ActionMenu :items="ownerMenu" large />
               </template>
             </div>
           </div>

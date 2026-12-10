@@ -225,11 +225,7 @@ definePageMeta({
         v-if="!loaded && !wishlists.length"
         class="grid gap-5 sm:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] sm:gap-7"
       >
-        <div
-          v-for="index in 3"
-          :key="index"
-          class="h-[210px] rounded-[24px] bg-white/60 border-2 border-ink/15 animate-pulse"
-        />
+        <TileSkeleton media meta="badges" />
       </div>
       <EmptyState
         v-else-if="!wishlists.length"

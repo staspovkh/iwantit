@@ -5,6 +5,8 @@ defineProps<{
   items: ActionMenuItem[]
   label?: string
   small?: boolean
+  // 52px, to stand next to regular buttons
+  large?: boolean
   // Replaces the look of the ⋯ button, e.g. for the avatar menu
   triggerClass?: string
 }>()
@@ -80,14 +82,8 @@ const select = (item: ActionMenuItem) => {
     <button
       type="button"
       :class="
-        triggerClass ?? [
-          'flex items-center justify-center bg-white border-2 border-ink cursor-pointer',
-          'transition-[transform,box-shadow] duration-100 active:translate-x-[2px]',
-          'active:translate-y-[2px] active:shadow-none',
-          small
-            ? 'w-8 h-8 rounded-[10px] shadow-[2px_2px_0_var(--color-ink)]'
-            : 'w-[46px] h-[46px] rounded-[14px] shadow-pop-sm',
-        ]
+        triggerClass ??
+        (small ? 'btn-icon-sm' : large ? 'btn-icon-lg' : 'btn-icon')
       "
       :aria-label="label ?? $t('global.actions')"
       :title="label ?? $t('global.actions')"

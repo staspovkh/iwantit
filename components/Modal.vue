@@ -249,11 +249,8 @@ onBeforeUnmount(() => {
       <button
         type="button"
         :class="[
-          'absolute z-30 flex items-center justify-center cursor-pointer',
+          'btn-icon absolute z-30 bg-sun',
           'top-3 right-3 w-10 h-10 md:-top-[18px] md:-right-[18px] md:w-12 md:h-12',
-          'bg-sun border-2 border-ink rounded-[14px] shadow-pop-sm',
-          'transition-[transform,box-shadow] duration-100',
-          'active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
         ]"
         :title="$t('global.close')"
         :aria-label="$t('global.close')"

@@ -57,17 +57,23 @@
   }
 }
 
-/* Buttons: 2px ink outline, hard offset shadow; pressing moves the button
-   into its shadow */
-@utility btn {
-  @apply inline-flex items-center justify-center gap-2 px-6 py-3.5;
-  @apply border-2 border-ink rounded-[16px] font-extrabold text-base/5;
-  @apply shadow-pop-sm cursor-pointer select-none transition-[transform,box-shadow] duration-100;
-  @apply hover:translate-x-[1px] hover:translate-y-[1px] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none;
+/* Buttons: 2px ink outline, hard offset shadow. Every button behaves the
+   same way, the opposite of a tile: hover sinks it a little into its shadow,
+   a press sinks it all the way. Tiles rise on hover instead. */
+@utility btn-press {
+  @apply shadow-pop-sm cursor-pointer select-none transition-[translate,box-shadow] duration-100;
+  @apply hover:translate-x-px hover:translate-y-px hover:shadow-pop-xs;
+  @apply active:translate-x-[3px] active:translate-y-[3px] active:shadow-none;
   @apply disabled:opacity-50 disabled:pointer-events-none;
 }
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-1;
+  @apply border-2 border-ink rounded-[16px] font-extrabold text-base/5;
+  @apply btn-press;
+}
+/* Same height as btn-icon, so they line up side by side */
 @utility btn-sm {
-  @apply px-4 py-2.5 rounded-[14px] text-sm/5;
+  @apply min-h-[46px] px-4 py-1 rounded-[14px] text-sm/5;
 }
 @utility btn-primary {
   @apply btn bg-primary text-white;
@@ -81,11 +87,20 @@
 @utility btn-danger {
   @apply btn bg-danger text-white;
 }
+/* Square icon button, as tall as btn-sm; btn-icon-sm is the small one on
+   pictures */
 @utility btn-icon {
-  @apply inline-flex items-center justify-center w-[46px] h-[46px] shrink-0;
-  @apply bg-white border-2 border-ink rounded-[14px] shadow-pop-sm cursor-pointer;
-  @apply transition-[transform,box-shadow] duration-100;
-  @apply active:translate-x-[2px] active:translate-y-[2px] active:shadow-none;
+  @apply inline-flex items-center justify-center gap-2 w-[46px] h-[46px] shrink-0;
+  @apply bg-white border-2 border-ink rounded-[14px];
+  @apply btn-press;
+}
+/* Next to regular 52px buttons */
+@utility btn-icon-lg {
+  @apply btn-icon w-[52px] h-[52px] rounded-[16px];
+}
+@utility btn-icon-sm {
+  @apply btn-icon w-8 h-8 rounded-[10px] shadow-pop-xs;
+  @apply hover:shadow-[1px_1px_0_var(--color-ink)] active:translate-x-[2px] active:translate-y-[2px];
 }
 
 @utility card {

@@ -39,7 +39,7 @@ const titleClass = [
       'relative flex flex-col p-4 border-2 border-ink rounded-[24px] shadow-pop',
       // Above the neighbours while its ⋯ menu is open
       'focus-within:z-20',
-      'transition-[transform,box-shadow] duration-150',
+      'transition-[translate,box-shadow] duration-150',
       clickable &&
         'hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-pop-lg',
     ]"

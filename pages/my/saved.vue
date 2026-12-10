@@ -80,13 +80,9 @@ definePageMeta({
     </template>
     <div
       v-if="!loaded"
-      class="grid gap-5 sm:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]"
+      class="grid gap-5 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] sm:gap-7"
     >
-      <div
-        v-for="index in 3"
-        :key="index"
-        class="h-[104px] rounded-[24px] bg-white/60 border-2 border-ink/15 animate-pulse"
-      />
+      <TileSkeleton avatar />
     </div>
     <EmptyState
       v-else-if="!saved.length"

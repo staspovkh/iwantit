@@ -21,26 +21,21 @@ const menu = computed(() => [
       v-if="user"
       :items="menu"
       :label="user.name || user.email"
-      :trigger-class="
-        [
-          'flex items-center justify-center w-[42px] h-[42px] cursor-pointer',
-          'bg-pink border-2 border-ink rounded-full font-display font-bold text-lg',
-          'shadow-pop-sm transition-[transform,box-shadow] duration-100',
-          'active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
-        ].join(' ')
-      "
+      :trigger-class="'btn-icon bg-pink rounded-full font-display font-bold text-lg'"
     >
       <template #trigger>{{ initial }}</template>
     </ActionMenu>
     <template v-else>
-      <GoogleSignInButton
-        class="absolute opacity-0 pointer-events-none"
-        one-tap
-        auto-select
-        text="signin"
-        size="small"
-        @success="login($event.credential)"
-      />
+      <ClientOnly>
+        <GoogleSignInButton
+          class="absolute opacity-0 pointer-events-none"
+          one-tap
+          auto-select
+          text="signin"
+          size="small"
+          @success="login($event.credential)"
+        />
+      </ClientOnly>
       <Action button secondary small @click="login()">
         {{ $t('account.login') }}
       </Action>

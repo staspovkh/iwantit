@@ -14,7 +14,7 @@ const hasData = computed(() =>
 <template>
   <div>
     <div v-if="loading || !hasData" aria-hidden="true">
-      <TileSkeleton :count="1" />
+      <WishlistItemSkeleton :count="1" :buttons="false" />
     </div>
     <WishlistItemTile v-else :item="item" :index="index" preview inert />
   </div>

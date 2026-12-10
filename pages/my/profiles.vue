@@ -69,13 +69,9 @@ useHead({ title: t('profile.title') })
     </template>
     <div
       v-if="!loaded"
-      class="grid gap-5 sm:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]"
+      class="grid gap-5 sm:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] sm:gap-7"
     >
-      <div
-        v-for="index in 2"
-        :key="index"
-        class="h-[180px] rounded-[24px] bg-white/60 border-2 border-ink/15 animate-pulse"
-      />
+      <TileSkeleton :count="2" avatar meta="badge" body />
     </div>
     <div
       v-else
