@@ -67,7 +67,7 @@ const menuItems = computed<ActionMenuItem[]>(() =>
 <template>
   <article
     :class="[
-      'relative flex flex-col h-full p-2 sm:p-3 bg-white border-2 border-ink',
+      'relative flex flex-col h-full p-2 sm:p-3 bg-paper border-2 border-ink',
       'rounded-[20px] sm:rounded-[24px] shadow-pop',
     ]"
   >
@@ -98,7 +98,7 @@ const menuItems = computed<ActionMenuItem[]>(() =>
           'inline-flex items-center border-2 border-ink rounded-[10px]',
           item.level === 2
             ? 'bg-pink -rotate-6 px-2.5 py-1 sm:px-3 text-xs sm:text-sm font-extrabold shadow-pop-sm'
-            : 'bg-white -rotate-3 px-2 py-0.5 sm:px-2.5 text-[11px] sm:text-xs font-bold shadow-pop-xs',
+            : 'bg-paper -rotate-3 px-2 py-0.5 sm:px-2.5 text-[11px] sm:text-xs font-bold shadow-pop-xs',
         ]"
       >
         {{ $t(item.level === 2 ? 'item.sticker' : 'item.stickerWant') }}
@@ -107,11 +107,11 @@ const menuItems = computed<ActionMenuItem[]>(() =>
         v-if="taken"
         :class="[
           'absolute inset-0 flex items-center justify-center p-2',
-          'rounded-[14px] sm:rounded-[16px] bg-ink/55 pointer-events-none',
+          'rounded-[14px] sm:rounded-[16px] bg-night/55 pointer-events-none',
         ]"
       >
         <span
-          class="px-3 py-1.5 bg-white border-2 border-ink rounded-full text-xs sm:text-sm font-extrabold text-center"
+          class="px-3 py-1.5 bg-paper border-2 border-ink rounded-full text-xs sm:text-sm font-extrabold text-center"
         >
           {{ $t('item.reservedByOther') }}
         </span>
@@ -147,7 +147,7 @@ const menuItems = computed<ActionMenuItem[]>(() =>
       </p>
       <button
         type="button"
-        class="mt-0.5 text-left font-bold text-sm/5 sm:text-[15px]/5 line-clamp-2 cursor-pointer hover:text-primary"
+        class="mt-0.5 text-left font-bold text-sm/5 sm:text-[15px]/5 line-clamp-2 cursor-pointer hover:text-accent"
         @click="$emit('details')"
       >
         {{ item.name }}

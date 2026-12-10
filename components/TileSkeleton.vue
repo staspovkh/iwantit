@@ -20,7 +20,7 @@ withDefaults(
   <div
     v-for="index in count"
     :key="index"
-    class="flex flex-col p-4 bg-white/60 border-2 border-ink/15 rounded-[24px] animate-pulse"
+    class="flex flex-col p-4 bg-paper/60 border-2 border-ink/15 rounded-[24px] animate-pulse"
     aria-hidden="true"
   >
     <div v-if="media" class="grid grid-cols-4 gap-2 mb-4">

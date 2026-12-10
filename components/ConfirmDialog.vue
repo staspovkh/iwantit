@@ -22,14 +22,14 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   <div
     v-if="request"
     data-confirm-dialog
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-night/60 dark:bg-night/80"
     @click="answer(false)"
   >
     <div
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
-      class="w-full max-w-[400px] p-6 bg-white border-2 border-ink rounded-[28px] shadow-pop-lg"
+      class="w-full max-w-[400px] p-6 bg-paper border-2 border-ink rounded-[28px] shadow-pop-lg"
       @click.stop
     >
       <span

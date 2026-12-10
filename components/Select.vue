@@ -82,8 +82,8 @@ const multiselectClasses = computed(() => {
   return {
     container:
       'relative w-full flex justify-end border-2 border-ink rounded-[14px] text-ink ' +
-      (isDefault ? 'bg-white ' : '') +
-      (isOpen ? 'bg-white shadow-pop-sm ' : '') +
+      (isDefault ? 'bg-paper ' : '') +
+      (isOpen ? 'bg-paper shadow-pop-sm ' : '') +
       (isDisabled ? 'bg-bg-deep border-ink/40 ' : '') +
       (isError ? 'bg-pink/15 border-danger ' : ''),
     containerDisabled: '',
@@ -108,7 +108,7 @@ const multiselectClasses = computed(() => {
     tagsSearch: 'absolute inset-0 w-full outline-none',
     tagsSearchCopy: 'inline-block h-px invisible w-full whitespace-pre-wrap',
     placeholder:
-      'flex items-center absolute inset-0 pl-4 pr-8 leading-none pointer-events-none text-ink-muted/60',
+      'flex items-center absolute inset-0 pl-4 pr-8 leading-none pointer-events-none text-ink-muted/80',
     caret:
       'text-ink mr-3 ml-auto pointer-events-none transition-transform duration-150',
     clear: '',
@@ -118,7 +118,7 @@ const multiselectClasses = computed(() => {
     // field, outer edges aligned with it, and the hard «Свято» shadow
     dropdown:
       'absolute -inset-x-0.5 z-20 overflow-auto scrollbar-fun max-h-[15rem] p-1.5 ' +
-      'bg-white border-2 border-ink rounded-[14px] shadow-pop ' +
+      'bg-paper border-2 border-ink rounded-[14px] shadow-pop ' +
       (props.top ? 'bottom-full mb-2.5' : 'top-full mt-2.5'),
     dropdownTop: '',
     dropdownHidden: 'hidden',

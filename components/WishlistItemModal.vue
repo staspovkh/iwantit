@@ -54,7 +54,7 @@ const taken = computed(
             :class="[
               'absolute -top-3 -left-2 -rotate-6 inline-flex items-center gap-1 px-3 py-1 border-2 border-ink',
               'rounded-[12px] shadow-pop-sm text-sm font-extrabold',
-              item.level === 2 ? 'bg-pink' : 'bg-white',
+              item.level === 2 ? 'bg-pink' : 'bg-paper',
             ]"
           >
             {{ $t(item.level === 2 ? 'item.sticker' : 'item.stickerWant') }}

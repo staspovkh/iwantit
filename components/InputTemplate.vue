@@ -10,7 +10,7 @@ const props = defineProps<InputTemplate>()
 const inputClassName = computed(() => [
   'group relative px-4 py-2.5 flex items-center gap-3 border-2 rounded-[14px] transition-shadow',
   {
-    'bg-white border-ink focus-within:shadow-pop-sm':
+    'bg-paper border-ink focus-within:shadow-pop-sm':
       !props.error && !props.disabled,
     'bg-pink/15 border-danger': props.error,
     'bg-bg-deep border-ink/40 cursor-default': props.disabled,

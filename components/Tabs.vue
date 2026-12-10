@@ -44,7 +44,9 @@ const handleClick = (index: number) => {
     >
       {{ name
       }}<template v-if="counts?.[index] !== undefined">
-        <span class="opacity-60"> · {{ counts[index] }}</span>
+        <span :class="{ 'opacity-70': selectedIndex !== index }">
+          · {{ counts[index] }}</span
+        >
       </template>
     </button>
   </div>

@@ -59,8 +59,8 @@ defineExpose({
             'px-2 py-2.5 rounded-[14px] border-2 border-ink font-bold text-sm/5',
             'cursor-pointer transition-colors',
             reactiveValue === option.value
-              ? 'bg-ink text-white'
-              : 'bg-white hover:bg-bg',
+              ? 'bg-ink text-paper'
+              : 'bg-paper hover:bg-bg',
           ]"
           @click="select(option.value)"
         >

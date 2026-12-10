@@ -10,7 +10,7 @@ withDefaults(
   <li
     v-for="index in count"
     :key="index"
-    class="flex items-center gap-4 p-3 bg-white/60 border-2 border-ink/15 rounded-[18px] animate-pulse"
+    class="flex items-center gap-4 p-3 bg-paper/60 border-2 border-ink/15 rounded-[18px] animate-pulse"
     aria-hidden="true"
   >
     <span

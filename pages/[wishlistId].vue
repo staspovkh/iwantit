@@ -504,7 +504,7 @@ definePageMeta({
       <NuxtLink
         v-if="user"
         to="/my"
-        class="inline-flex items-center gap-1.5 mb-4 font-bold hover:text-primary"
+        class="inline-flex items-center gap-1.5 mb-4 font-bold hover:text-accent"
       >
         <Icon name="ic:round-arrow-back" size="20" />
         {{ $t('nav.wishlists') }}
@@ -519,7 +519,7 @@ definePageMeta({
           v-for="(width, index) in ['w-20', 'w-28', 'w-24', 'w-20', 'w-16']"
           :key="index"
           :class="[
-            'h-11 shrink-0 rounded-[12px] bg-white/60 border-2 border-ink/15',
+            'h-11 shrink-0 rounded-[12px] bg-paper/60 border-2 border-ink/15',
             width,
           ]"
         />
@@ -537,7 +537,7 @@ definePageMeta({
         <NuxtLink
           v-if="user"
           to="/my"
-          class="inline-flex items-center gap-1.5 mb-4 font-bold hover:text-primary"
+          class="inline-flex items-center gap-1.5 mb-4 font-bold hover:text-accent"
         >
           <Icon name="ic:round-arrow-back" size="20" />
           {{ $t('nav.wishlists') }}
@@ -612,7 +612,7 @@ definePageMeta({
                     </span>
                   </template>
                   <template v-else>
-                    <span class="badge bg-white text-sm">
+                    <span class="badge bg-paper text-sm">
                       {{
                         $t(`wishlist.count.${pluralIndex(allItems.length)}`, {
                           count: allItems.length,
@@ -621,7 +621,7 @@ definePageMeta({
                     </span>
                     <span
                       v-if="reservedCount"
-                      class="badge bg-ink text-white text-sm"
+                      class="badge bg-ink text-paper text-sm"
                     >
                       {{
                         $t(
@@ -725,7 +725,7 @@ definePageMeta({
             icon-class="w-1/2 max-w-[56px] h-auto -mt-4"
           />
           <span
-            class="absolute inset-x-0 bottom-0 px-2 py-1 bg-white border-t-2 border-ink text-xs font-bold truncate"
+            class="absolute inset-x-0 bottom-0 px-2 py-1 bg-paper border-t-2 border-ink text-xs font-bold truncate"
           >
             {{ item.name }}
           </span>

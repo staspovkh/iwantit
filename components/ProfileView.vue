@@ -17,12 +17,16 @@ const birthday = computed(() => {
   }).format(date)
 })
 
+// People often type the unit themselves: «27.5 см»
+const footCm = (value: unknown) =>
+  t('profile.sizes.cm', { value: String(value).replace(/\s*см\.?$/i, '') })
+
 const sizes = computed(() => [
   ...SIZE_KEYS.filter((key) => props.card.sizes?.[key]).map((key) => ({
     label: t(`profile.sizes.${key}`),
     value:
       key === 'foot_cm'
-        ? t('profile.sizes.cm', { value: props.card.sizes?.[key] })
+        ? footCm(props.card.sizes?.[key])
         : String(props.card.sizes?.[key]),
   })),
   ...(props.card.sizes?.custom ?? []),
@@ -71,7 +75,7 @@ const hasDislikes = computed(
         <div
           v-for="size in sizes"
           :key="size.label"
-          class="px-3 py-2 bg-white border-2 border-ink rounded-[12px] min-w-0"
+          class="px-3 py-2 bg-paper border-2 border-ink rounded-[12px] min-w-0"
         >
           <dt class="text-xs font-bold text-ink-soft truncate">
             {{ size.label }}
@@ -93,7 +97,7 @@ const hasDislikes = computed(
           <li
             v-for="value in group.values"
             :key="value"
-            class="badge bg-white text-sm"
+            class="badge bg-paper text-sm"
           >
             {{ value }}
           </li>
@@ -118,7 +122,7 @@ const hasDislikes = computed(
         <li
           v-for="value in card.dislikes"
           :key="value"
-          class="badge bg-white text-sm"
+          class="badge bg-paper text-sm"
         >
           {{ value }}
         </li>

@@ -18,7 +18,6 @@ useHead({
     { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
     { rel: 'manifest', href: '/site.webmanifest' },
   ],
-  meta: [{ name: 'theme-color', content: '#F3EEFF' }],
 })
 useSeoMeta({
   description: t('landing.description'),
@@ -69,7 +68,7 @@ const isActive = (item: { to: string; exact?: boolean }) =>
             :class="[
               'px-4 py-2 rounded-[12px] border-2 font-bold text-[15px]/5 transition-colors',
               isActive(item)
-                ? 'bg-ink text-white border-ink'
+                ? 'bg-ink text-paper border-ink'
                 : 'border-transparent hover:border-ink',
             ]"
           >
@@ -90,12 +89,15 @@ const isActive = (item: { to: string; exact?: boolean }) =>
     <footer class="border-t-2 border-ink/10">
       <div
         :class="[
-          'max-w-[1180px] mx-auto px-4 md:px-8 py-6 flex flex-wrap',
-          'items-center gap-x-3 gap-y-1 text-sm font-semibold text-ink-muted',
+          'max-w-[1180px] mx-auto px-4 md:px-8 py-5 flex items-center gap-3',
+          'text-sm font-semibold text-ink-muted',
         ]"
       >
         <Logo :size="26" :text="false" />
-        <span>{{ $t('footer.text', { year: 2026 }) }}</span>
+        <span class="min-w-0 flex-1">{{
+          $t('footer.text', { year: 2026 })
+        }}</span>
+        <ThemeSwitch class="shrink-0" />
       </div>
     </footer>
     <ClientOnly>

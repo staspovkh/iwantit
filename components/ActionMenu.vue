@@ -102,7 +102,7 @@ const select = (item: ActionMenuItem) => {
       ref="menuRef"
       role="menu"
       :class="[
-        'absolute z-20 min-w-56 max-w-[calc(100vw-1rem)] p-1.5 bg-white',
+        'absolute z-20 min-w-56 max-w-[calc(100vw-1rem)] p-1.5 bg-paper',
         alignLeft ? 'left-0' : 'right-0',
         openUp ? 'bottom-full mb-2' : 'top-full mt-2',
         'rounded-[18px] border-2 border-ink shadow-pop font-semibold text-[15px]',

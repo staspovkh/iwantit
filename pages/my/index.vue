@@ -268,7 +268,7 @@ definePageMeta({
           :static="sortingMode"
           :action="tileAction(wishlist)"
           :menu="menuItems(wishlist)"
-          :class="['bg-white', { 'cursor-grab select-none': sortingMode }]"
+          :class="['bg-paper', { 'cursor-grab select-none': sortingMode }]"
         >
           <template #media>
             <div class="grid grid-cols-4 gap-2 mb-4" aria-hidden="true">
@@ -322,7 +322,7 @@ definePageMeta({
           :class="[
             'min-h-[210px] flex flex-col items-center justify-center gap-3 p-6 cursor-pointer',
             'border-2 border-dashed border-ink rounded-[24px] font-bold text-lg',
-            'hover:bg-white/60 transition-colors',
+            'hover:bg-paper/60 transition-colors',
           ]"
           @click="openModal()"
         >
@@ -360,7 +360,7 @@ definePageMeta({
           </p>
           <NuxtLink
             to="/p/phone"
-            class="inline-flex items-center gap-2 mt-3 font-bold underline underline-offset-4 hover:text-primary"
+            class="inline-flex items-center gap-2 mt-3 font-bold underline underline-offset-4 hover:text-accent"
           >
             <Icon name="ic:outline-phone-iphone" size="20" />
             {{ $t('bookmarklet.phoneLink') }}

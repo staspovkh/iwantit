@@ -113,7 +113,7 @@ definePageMeta({
         <template #avatar>
           <span
             :class="[
-              'flex items-center justify-center w-12 h-12 shrink-0 bg-white',
+              'flex items-center justify-center w-12 h-12 shrink-0 bg-paper',
               'border-2 border-ink rounded-full font-display font-bold text-lg',
             ]"
             aria-hidden="true"

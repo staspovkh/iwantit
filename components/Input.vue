@@ -106,7 +106,7 @@ defineExpose({
           ref="inputRef"
           :class="[
             'w-full min-h-6 font-medium text-base/6 bg-transparent appearance-none',
-            'placeholder:text-ink-muted/60 focus-visible:outline-none',
+            'placeholder:text-ink-muted/80 focus-visible:outline-none',
             {
               'text-ink': !disabled,
               'text-ink/40': disabled,

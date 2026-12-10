@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
     v-if="open"
     :class="[
       'fixed inset-0 z-40 flex items-end md:items-center justify-center',
-      'md:px-8 md:py-7 bg-ink/60',
+      'md:px-8 md:py-7 bg-night/60 dark:bg-night/80',
     ]"
     @click="requestClose()"
   >
@@ -205,7 +205,7 @@ onBeforeUnmount(() => {
         ref="scrollRef"
         :class="[
           'max-h-[92dvh] md:max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain scrollbar-fun',
-          'bg-white border-2 border-b-0 md:border-b-2 border-ink',
+          'bg-paper border-2 border-b-0 md:border-b-2 border-ink',
           'rounded-t-[28px] md:rounded-[32px] md:shadow-pop-xl',
         ]"
       >
@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
         <div
           v-if="title"
           :class="[
-            'sticky top-0 z-10 bg-white border-b-2 border-ink/10',
+            'sticky top-0 z-10 bg-paper border-b-2 border-ink/10',
             'px-5 md:px-8 pt-5 md:pt-4 pb-3.5 md:pb-3 pr-16 md:pr-8',
           ]"
         >
@@ -239,7 +239,7 @@ onBeforeUnmount(() => {
         <div
           v-if="$slots.footer"
           :class="[
-            'sticky bottom-0 z-10 bg-white border-t-2 border-ink/10',
+            'sticky bottom-0 z-10 bg-paper border-t-2 border-ink/10',
             'px-5 md:px-8 py-3.5 md:py-3 flex justify-end gap-3',
           ]"
         >

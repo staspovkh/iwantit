@@ -165,7 +165,7 @@ defineExpose({
       <summary
         :class="[
           'inline-flex items-center gap-2 group-open:mb-5 px-4 py-2.5 border-2 border-dashed border-ink rounded-[14px]',
-          'font-bold text-primary cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden',
+          'font-bold text-accent cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden',
           'hover:bg-bg group-open:border-solid',
         ]"
       >
@@ -190,7 +190,7 @@ defineExpose({
       :class="
         stickyButton && [
           'sticky bottom-0 z-10 -mx-5 md:-mx-8 -mb-5 md:-mb-4',
-          'px-5 md:px-8 py-3.5 md:py-3 bg-white border-t-2 border-ink/10',
+          'px-5 md:px-8 py-3.5 md:py-3 bg-paper border-t-2 border-ink/10',
         ]
       "
     >

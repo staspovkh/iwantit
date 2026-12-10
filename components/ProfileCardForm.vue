@@ -137,7 +137,7 @@ const submit = handleSubmit((form) => {
 })
 
 const sectionClass =
-  'mb-5 p-4 md:p-5 border-2 border-ink rounded-[20px] bg-white'
+  'mb-5 p-4 md:p-5 border-2 border-ink rounded-[20px] bg-paper'
 const headingClass = 'mb-4 font-display font-bold text-xl'
 </script>
 <template>
@@ -145,7 +145,7 @@ const headingClass = 'mb-4 font-display font-bold text-xl'
     <div
       :class="[
         sectionClass,
-        values.public ? 'bg-mint!' : 'bg-bg!',
+        values.public ? 'bg-mint! light-island' : 'bg-bg!',
         'transition-colors',
       ]"
     >
@@ -231,14 +231,14 @@ const headingClass = 'mb-4 font-display font-bold text-xl'
           maxlength="30"
           :placeholder="$t('profile.sizes.customLabel')"
           :aria-label="$t('profile.sizes.customLabel')"
-          class="min-w-0 px-3 py-2.5 bg-white border-2 border-ink rounded-[14px] outline-none focus:shadow-pop-sm"
+          class="min-w-0 px-3 py-2.5 bg-paper border-2 border-ink rounded-[14px] outline-none focus:shadow-pop-sm"
         />
         <input
           v-model="row.value"
           maxlength="30"
           :placeholder="$t('profile.sizes.customValue')"
           :aria-label="$t('profile.sizes.customValue')"
-          class="min-w-0 px-3 py-2.5 bg-white border-2 border-ink rounded-[14px] outline-none focus:shadow-pop-sm"
+          class="min-w-0 px-3 py-2.5 bg-paper border-2 border-ink rounded-[14px] outline-none focus:shadow-pop-sm"
         />
         <button
           type="button"
@@ -306,7 +306,7 @@ const headingClass = 'mb-4 font-display font-bold text-xl'
     <div
       :class="[
         'sticky bottom-0 z-10 -mx-5 md:-mx-8 -mb-5 md:-mb-4',
-        'px-5 md:px-8 py-3.5 md:py-3 bg-white border-t-2 border-ink/10',
+        'px-5 md:px-8 py-3.5 md:py-3 bg-paper border-t-2 border-ink/10',
       ]"
     >
       <Action

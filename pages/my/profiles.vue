@@ -101,8 +101,8 @@ useHead({ title: t('profile.title') })
         type="button"
         :class="[
           'flex flex-col items-center justify-center gap-2 min-h-[180px] p-6 cursor-pointer',
-          'border-2 border-dashed border-ink rounded-[24px] font-bold text-primary',
-          'hover:bg-white/60 transition-colors',
+          'border-2 border-dashed border-ink rounded-[24px] font-bold text-accent',
+          'hover:bg-paper/60 transition-colors',
         ]"
         @click="editing = { isSelf: false }"
       >

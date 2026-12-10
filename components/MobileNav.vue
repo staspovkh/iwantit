@@ -65,7 +65,7 @@ onBeforeUnmount(() => {
       :id="panelId"
       :class="[
         'absolute inset-x-4 top-full z-40 grid gap-1 p-2',
-        'bg-white border-2 border-ink rounded-[18px] shadow-pop',
+        'bg-paper border-2 border-ink rounded-[18px] shadow-pop',
       ]"
       :aria-label="$t('nav.label')"
     >
@@ -76,7 +76,7 @@ onBeforeUnmount(() => {
         :aria-current="isActive(item) ? 'page' : undefined"
         :class="[
           'flex items-center gap-3 px-3 py-3 rounded-[12px] font-bold',
-          isActive(item) ? 'bg-ink text-white' : 'hover:bg-bg-deep',
+          isActive(item) ? 'bg-ink text-paper' : 'hover:bg-bg-deep',
         ]"
       >
         <Icon :name="item.icon" size="22" />

@@ -60,7 +60,7 @@ const confirmRemove = async (person: { user: string; name: string | null }) => {
       <li
         v-for="person in people"
         :key="person.user"
-        class="flex items-center gap-3 p-3 bg-white border-2 border-ink rounded-[16px]"
+        class="flex items-center gap-3 p-3 bg-paper border-2 border-ink rounded-[16px]"
       >
         <span
           :class="[

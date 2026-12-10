@@ -11,7 +11,7 @@ withDefaults(defineProps<{ count?: number; buttons?: boolean }>(), {
     v-for="index in count"
     :key="index"
     :class="[
-      'flex flex-col h-full p-2 sm:p-3 bg-white/60 border-2 border-ink/15',
+      'flex flex-col h-full p-2 sm:p-3 bg-paper/60 border-2 border-ink/15',
       'rounded-[20px] sm:rounded-[24px] animate-pulse',
     ]"
     aria-hidden="true"

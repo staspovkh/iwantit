@@ -13,7 +13,7 @@ const { toasts, dismiss } = useToast()
       :class="[
         'pointer-events-auto flex items-center gap-3 max-w-md w-full sm:w-auto',
         'pl-3 pr-4 py-3 rounded-[18px] border-2 border-ink shadow-pop',
-        'bg-ink text-white font-semibold text-[15px]/5 !shadow-[5px_5px_0_var(--color-primary)]',
+        'bg-night text-white font-semibold text-[15px]/5 !shadow-[5px_5px_0_var(--color-primary)]',
       ]"
     >
       <span

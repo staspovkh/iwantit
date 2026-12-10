@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+/* Dark theme: the phone or computer setting, unless the person picked one in
+   the footer switch (components/ThemeSwitch.vue). The choice is a cookie, so
+   the server already puts theme-light / theme-dark on <html> and the first
+   paint has the right colours. */
+@custom-variant dark {
+  &:where(.theme-dark, .theme-dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.theme-light), :root:not(.theme-light) *) {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --font-sans: 'Onest', sans-serif;
   --font-display: 'Unbounded', sans-serif;
@@ -20,6 +35,12 @@
   --color-peach: #FFB27A;
   --color-danger: #C8102E;
   --color-success-text: #0E7A55;
+  /* Surfaces and roles that change in the dark theme (see below) */
+  --color-paper: #FFFFFF;
+  --color-accent: #5B3DF5;
+  --color-night: #1B1340;
+  --color-danger-fill: #C8102E;
+  --color-shadow: #1B1340;
   /* Older names still used by form internals */
   --color-main: #1B1340;
   --color-error: #C8102E;
@@ -29,11 +50,69 @@
   --radius-card: 24px;
   --radius-panel: 30px;
 
-  --shadow-pop-xs: 2px 2px 0 var(--color-ink);
-  --shadow-pop-sm: 3px 3px 0 var(--color-ink);
-  --shadow-pop: 5px 5px 0 var(--color-ink);
-  --shadow-pop-lg: 8px 8px 0 var(--color-ink);
-  --shadow-pop-xl: 10px 10px 0 var(--color-ink);
+  --shadow-pop-xs: 2px 2px 0 var(--color-shadow);
+  --shadow-pop-sm: 3px 3px 0 var(--color-shadow);
+  --shadow-pop: 5px 5px 0 var(--color-shadow);
+  --shadow-pop-lg: 8px 8px 0 var(--color-shadow);
+  --shadow-pop-xl: 10px 10px 0 var(--color-shadow);
+}
+
+/* Dark theme tokens (when, see the dark variant at the top):
+   - ink (text, outlines) turns light; the page is near-black (OLED screens
+     switch those pixels almost off, pure black smears when scrolling),
+     paper (cards) is a dark violet;
+   - shadows go violet: a light or black offset shadow is either too loud or
+     invisible on the dark page;
+   - night stays dark: panels, toasts and modal scrims;
+   - sun/pink/mint/lavender/peach stay as they are and keep dark ink on them
+     (the light-island block below), like stickers on a dark page. */
+:root {
+  @variant dark {
+    --color-ink: #F3EEFF;
+    --color-ink-soft: #D9D2F7;
+    --color-ink-muted: #B9AFE3;
+    --color-bg: #0B0819;
+    --color-bg-deep: #241D4C;
+    --color-line-soft: #362D6B;
+    --color-paper: #1A1439;
+    --color-accent: #B3A5FF;
+    --color-night: #000000;
+    --color-danger: #FF8A9A;
+    --color-success-text: #7EE0B8;
+    --color-main: #F3EEFF;
+    --color-error: #FF8A9A;
+    --color-shadow: #7B61FF;
+  }
+}
+
+/* In the base layer, so a text-* utility on the block still wins */
+@layer base {
+  /* Light islands: coloured blocks keep the light-theme tokens inside, so
+     text, icons, cards and fields on them read as in the light theme */
+  .bg-sun,
+  .bg-pink,
+  .bg-mint,
+  .bg-lavender,
+  .bg-peach,
+  .btn-sun,
+  .light-island {
+    @variant dark {
+      color-scheme: light;
+      --color-ink: #1B1340;
+      --color-ink-soft: #3D3466;
+      --color-ink-muted: #4A4170;
+      --color-bg: #F3EEFF;
+      --color-bg-deep: #E4DCFF;
+      --color-line-soft: #D9D0F5;
+      --color-paper: #FFFFFF;
+      --color-accent: #5B3DF5;
+      --color-danger: #C8102E;
+      --color-success-text: #0E7A55;
+      --color-main: #1B1340;
+      --color-error: #C8102E;
+      color: var(--color-ink);
+    }
+  }
 }
 
 @layer base {
@@ -46,6 +125,13 @@
   }
 
   html {
+    color-scheme: light dark;
+    &.theme-light {
+      color-scheme: light;
+    }
+    &.theme-dark {
+      color-scheme: dark;
+    }
     /* Keep room for the scrollbar so locking scroll under a modal doesn't
        shift the page sideways */
     scrollbar-gutter: stable;
@@ -78,19 +164,19 @@
   @apply btn bg-primary text-white;
 }
 @utility btn-secondary {
-  @apply btn bg-white text-ink;
+  @apply btn bg-paper text-ink;
 }
 @utility btn-sun {
   @apply btn bg-sun text-ink;
 }
 @utility btn-danger {
-  @apply btn bg-danger text-white;
+  @apply btn bg-danger-fill text-white;
 }
 /* Square icon button, as tall as btn-sm; btn-icon-sm is the small one on
    pictures */
 @utility btn-icon {
   @apply inline-flex items-center justify-center gap-2 w-[46px] h-[46px] shrink-0;
-  @apply bg-white border-2 border-ink rounded-[14px];
+  @apply bg-paper border-2 border-ink rounded-[14px];
   @apply btn-press;
 }
 /* Next to regular 52px buttons */
@@ -99,11 +185,11 @@
 }
 @utility btn-icon-sm {
   @apply btn-icon w-8 h-8 rounded-[10px] shadow-pop-xs;
-  @apply hover:shadow-[1px_1px_0_var(--color-ink)] active:translate-x-[2px] active:translate-y-[2px];
+  @apply hover:shadow-[1px_1px_0_var(--color-shadow)] active:translate-x-[2px] active:translate-y-[2px];
 }
 
 @utility card {
-  @apply bg-white border-2 border-ink rounded-[24px] shadow-pop;
+  @apply bg-paper border-2 border-ink rounded-[24px] shadow-pop;
 }
 @utility tile {
   @apply card p-4;
@@ -111,7 +197,7 @@
 
 @utility chip {
   @apply shrink-0 px-[18px] py-2.5 rounded-[12px] border-2 border-ink font-bold text-[15px]/5;
-  @apply bg-white cursor-pointer transition-colors;
+  @apply bg-paper cursor-pointer transition-colors;
 }
 @utility chip-active {
   @apply bg-primary text-white;
@@ -125,8 +211,8 @@
   @apply block font-bold text-[15px];
 }
 @utility field-input {
-  @apply mt-2 w-full px-4 py-3.5 bg-white border-2 border-ink rounded-[14px] font-medium outline-none;
-  @apply focus:shadow-pop-sm placeholder:text-ink-muted/60;
+  @apply mt-2 w-full px-4 py-3.5 bg-paper border-2 border-ink rounded-[14px] font-medium outline-none;
+  @apply focus:shadow-pop-sm placeholder:text-ink-muted/80;
 }
 
 /* «Свято» scrollbar for inner scroll areas (modals, dropdowns); the page

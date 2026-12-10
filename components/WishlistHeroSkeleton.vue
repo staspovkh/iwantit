@@ -5,7 +5,7 @@
 <template>
   <div
     :class="[
-      'mb-8 md:mb-10 p-5 sm:p-7 md:p-10 bg-white/60 border-2 border-ink/15',
+      'mb-8 md:mb-10 p-5 sm:p-7 md:p-10 bg-paper/60 border-2 border-ink/15',
       'rounded-[26px] md:rounded-[30px] animate-pulse',
     ]"
     aria-hidden="true"

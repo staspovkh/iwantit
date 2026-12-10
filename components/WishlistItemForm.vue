@@ -51,7 +51,7 @@ const formRef = ref<{ ready: boolean }>()
 const formId = 'form-wishlist-item'
 const stickyFooterClass = [
   'sticky bottom-0 z-10 -mx-5 md:-mx-8 -mb-5 md:-mb-4 mt-2',
-  'px-5 md:px-8 py-3.5 md:py-3 bg-white border-t-2 border-ink/10',
+  'px-5 md:px-8 py-3.5 md:py-3 bg-paper border-t-2 border-ink/10',
 ].join(' ')
 
 const { model, updateModel } = useEntityForm<typeof defaultModel>(

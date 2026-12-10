@@ -128,7 +128,7 @@ definePageMeta({
                 <Icon :name="row.icon" size="28" />
                 <span
                   v-if="row.taken"
-                  class="absolute inset-0 rounded-[10px] bg-ink/55"
+                  class="absolute inset-0 rounded-[10px] bg-night/55"
                 />
               </span>
               <span class="flex-1 min-w-0">
@@ -154,7 +154,7 @@ definePageMeta({
         <div
           :class="[
             'absolute -left-2 sm:-left-8 bottom-0 flex items-center gap-3 pl-3 pr-5',
-            'py-3 bg-ink text-white border-2 border-ink rounded-[18px] -rotate-3',
+            'py-3 bg-night text-white border-2 border-ink rounded-[18px] -rotate-3',
             'shadow-[5px_5px_0_var(--color-primary)]',
           ]"
         >
@@ -171,7 +171,10 @@ definePageMeta({
     <!-- How it works -->
     <section
       id="how"
-      class="mt-16 md:mt-24 p-6 sm:p-10 md:p-14 bg-ink text-white rounded-[28px] md:rounded-[36px] scroll-mt-6"
+      :class="[
+        'mt-16 md:mt-24 p-6 sm:p-10 md:p-14 bg-night text-white',
+        'dark:border-2 dark:border-line-soft rounded-[28px] md:rounded-[36px] scroll-mt-6',
+      ]"
     >
       <h2 class="font-display font-bold text-[28px]/9 md:text-[40px]/12">
         {{ $t('landing.how') }}
@@ -180,7 +183,7 @@ definePageMeta({
         <li
           v-for="(step, index) in steps"
           :key="step"
-          class="p-6 bg-white text-ink border-2 border-ink rounded-[24px]"
+          class="p-6 bg-paper text-ink border-2 border-ink rounded-[24px]"
           :class="index % 2 ? 'md:rotate-1' : 'md:-rotate-1'"
         >
           <span

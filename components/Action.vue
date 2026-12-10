@@ -36,7 +36,7 @@ const isExternal = computed(
       {
         'btn-sm': button && small && variant !== 'icon',
         'cursor-pointer flex items-center gap-2 transition-colors': !isButton,
-        'hover:text-primary disabled:opacity-30 disabled:pointer-events-none':
+        'hover:text-accent disabled:opacity-30 disabled:pointer-events-none':
           !isButton,
       },
     ]"

@@ -7,7 +7,7 @@ defineProps<{ loading?: boolean }>()
     v-if="loading"
     :class="[
       'fixed z-50 top-4 left-1/2 -translate-x-1/2 flex items-center',
-      'gap-2 px-4 py-2 rounded-full bg-white border-2 border-ink shadow-pop-sm text-sm font-bold',
+      'gap-2 px-4 py-2 rounded-full bg-paper border-2 border-ink shadow-pop-sm text-sm font-bold',
     ]"
     role="status"
   >

@@ -51,7 +51,7 @@ watch(
       </p>
       <div
         v-if="!user"
-        class="w-full mt-8 p-5 bg-white text-ink border-2 border-ink rounded-[24px] shadow-pop-lg text-left"
+        class="w-full mt-8 p-5 bg-paper text-ink border-2 border-ink rounded-[24px] shadow-pop-lg text-left"
       >
         <p class="font-display font-bold text-lg">
           {{ $t('reserve.done.loginTitle') }}

@@ -82,7 +82,7 @@ defineExpose({
         v-if="fancy"
         :class="[
           'flex items-center gap-2 text-sm',
-          'font-bold rounded-full peer-focus-visible:ring-2 peer-focus-visible:ring-primary',
+          'font-bold rounded-full peer-focus-visible:ring-2 peer-focus-visible:ring-accent',
         ]"
       >
         <span
@@ -93,7 +93,7 @@ defineExpose({
         >
           <span
             :class="[
-              'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white border-2 border-ink transition-transform',
+              'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-paper border-2 border-ink transition-transform',
               { 'translate-x-5': reactiveChecked },
             ]"
           />
@@ -107,7 +107,7 @@ defineExpose({
           :class="[
             'flex w-6 h-6 min-w-[1.5rem] items-center justify-center border-2 rounded-[7px]',
             {
-              'bg-white border-ink': !reactiveChecked && !disabled && !error,
+              'bg-paper border-ink': !reactiveChecked && !disabled && !error,
               'bg-primary border-ink text-white':
                 reactiveChecked && !disabled && !error,
               'bg-bg-deep border-ink/40': disabled && !error,

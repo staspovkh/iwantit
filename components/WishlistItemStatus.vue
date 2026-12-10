@@ -7,7 +7,7 @@ const { checkReservation } = useReservation()
   <span
     v-if="item.completed || item.reserve"
     :class="[
-      'badge shadow-[2px_2px_0_var(--color-ink)]',
+      'badge shadow-pop-xs',
       item.completed || checkReservation(item.id) ? 'bg-mint' : 'bg-sun',
     ]"
   >

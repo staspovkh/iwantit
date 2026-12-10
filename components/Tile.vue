@@ -30,7 +30,7 @@ const titleClass = [
   'block font-display font-bold text-xl/7 break-words text-left',
   'after:absolute after:inset-0 after:rounded-[inherit] after:content-[""]',
   'focus-visible:outline-none focus-visible:after:outline-3',
-  'focus-visible:after:outline-offset-2 focus-visible:after:outline-primary',
+  'focus-visible:after:outline-offset-2 focus-visible:after:outline-accent',
 ]
 </script>
 <template>

@@ -45,7 +45,7 @@ useSeoMeta({
         <ol class="mt-6 space-y-5">
           <li v-for="(step, i) in androidSteps" :key="step" class="flex gap-4">
             <span
-              class="shrink-0 grid place-items-center w-8 h-8 rounded-full bg-ink text-white font-bold"
+              class="shrink-0 grid place-items-center w-8 h-8 rounded-full bg-ink text-paper font-bold"
             >
               {{ i + 1 }}
             </span>
@@ -89,7 +89,7 @@ useSeoMeta({
         <ol class="mt-6 space-y-5">
           <li v-for="(step, i) in iosSteps" :key="step" class="flex gap-4">
             <span
-              class="shrink-0 grid place-items-center w-8 h-8 rounded-full bg-ink text-white font-bold"
+              class="shrink-0 grid place-items-center w-8 h-8 rounded-full bg-ink text-paper font-bold"
             >
               {{ i + 1 }}
             </span>

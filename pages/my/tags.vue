@@ -197,7 +197,7 @@ useSeoMeta({ title: t('account.tags.title') })
             v-for="(tag, index) in sortingMode ? sortingItems : tags"
             :key="tag.id"
             :class="[
-              'flex items-center gap-4 p-3 pr-3 bg-white border-2 border-ink rounded-[18px] shadow-pop-sm',
+              'flex items-center gap-4 p-3 pr-3 bg-paper border-2 border-ink rounded-[18px] shadow-pop-sm',
               { 'cursor-grab select-none': sortingMode },
             ]"
           >
