@@ -36,16 +36,20 @@ export default defineNuxtConfig({
     // Set via NUXT_CLOUDFLARE_ACCOUNT_ID / NUXT_CLOUDFLARE_API_TOKEN.
     cloudflareAccountId: '',
     cloudflareApiToken: '',
+    public: {
+      // Google One Tap (composables/useGoogleOneTap.ts)
+      googleClientId:
+        '64929895773-qrit0c1f2rljcof7jjogb7ik6vg7gdjh.apps.googleusercontent.com',
+    },
   },
   css: ['~/assets/css/main.css'],
 
   modules: [
     '@nuxtjs/supabase',
     '@nuxt/eslint',
-    '@nuxt/icon',
+    '@nuxt/fonts',
     '@nuxt/image',
     '@nuxt/scripts',
-    'nuxt-vue3-google-signin',
     '@nuxtjs/i18n',
   ],
   supabase: {
@@ -54,17 +58,36 @@ export default defineNuxtConfig({
     key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRiendpaHpvY21yeXJueGF6cW5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI2NDc0NjIsImV4cCI6MjA3ODIyMzQ2Mn0.kumV9gC6DGmRMEeABDINHEkR4KjsWk8jhjChNxmINjs',
     redirect: false,
   },
-  icon: {
-    mode: 'svg',
-    componentName: 'NuxtIcon',
-  },
-  googleSignIn: {
-    clientId:
-      '64929895773-qrit0c1f2rljcof7jjogb7ik6vg7gdjh.apps.googleusercontent.com',
+  // Google fonts downloaded at build time and served from our domain: no
+  // render-blocking third-party CSS, and metric-matched fallbacks, so the
+  // swap doesn't shift the layout. Not preloaded: on slow mobile connections
+  // preloads compete with the CSS and JS and delay the first paint (measured)
+  fonts: {
+    processCSSVariables: true,
+    defaults: {
+      subsets: ['cyrillic', 'latin'],
+      preload: false,
+    },
+    families: [
+      {
+        name: 'Onest',
+        provider: 'fontsource',
+        weights: ['400 800'],
+      },
+      {
+        name: 'Unbounded',
+        provider: 'fontsource',
+        weights: ['500 800'],
+      },
+      // Invitation page only: declared, downloaded just where it's used
+      { name: 'Great Vibes', provider: 'fontsource', weights: [400] },
+    ],
   },
   i18n: {
     locales: [{ code: 'uk', language: 'uk-UA', file: 'uk-UA.json' }],
     defaultLocale: 'uk',
+    // No <i18n-t> and friends in the app: leave them out of the bundle
+    bundle: { fullInstall: false },
   },
   experimental: {
     defaults: {

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { GoogleSignInButton } from 'vue3-google-signin'
 const { user, login, logout } = useUser()
 const { t } = useI18n()
 const route = useRoute()
@@ -7,6 +6,16 @@ const route = useRoute()
 const initial = computed(() =>
   (user.value?.name || user.value?.email || '?').trim().charAt(0).toUpperCase(),
 )
+// One Tap for guests, loaded after their first interaction
+const oneTap = useGoogleOneTap((token) => login(token))
+onMounted(() => {
+  watch(
+    () => Boolean(user.value),
+    (signedIn) => (signedIn ? oneTap.disarm() : oneTap.arm()),
+    { immediate: true },
+  )
+})
+
 const menu = computed(() => [
   {
     label: t('account.logout'),
@@ -26,16 +35,6 @@ const menu = computed(() => [
       <template #trigger>{{ initial }}</template>
     </ActionMenu>
     <template v-else>
-      <ClientOnly>
-        <GoogleSignInButton
-          class="absolute opacity-0 pointer-events-none"
-          one-tap
-          auto-select
-          text="signin"
-          size="small"
-          @success="login($event.credential)"
-        />
-      </ClientOnly>
       <Action button secondary small @click="login()">
         {{ $t('account.login') }}
       </Action>

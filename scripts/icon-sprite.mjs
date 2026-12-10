@@ -3,10 +3,9 @@
 // - Iconify icons ("ic:round-plus") found as string literals in the source
 //   are fetched from api.iconify.design;
 // - the no-photo placeholders come from utils/noImage.ts.
-// Writes utils/iconSprite.ts. The server puts the symbols a page uses inline
+// Writes utils/iconSymbols.ts. The server puts the symbols a page uses inline
 // into its HTML (server/plugins/iconSprite.ts); the browser adds any others
-// it shows later (utils/iconSprite.ts → ensureIconSymbol). An icon missing
-// here still renders through <NuxtIcon>.
+// it shows later (utils/iconSprite.ts → ensureIconSymbol).
 // Run after adding an icon: npm run icons
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -47,7 +46,6 @@ for (const file of SOURCES.flatMap((dir) => files(join(ROOT, dir)))) {
 }
 
 const symbols = [];
-const names = [];
 for (const [prefix, set] of byPrefix) {
   const list = [...set].sort();
   const response = await fetch(
@@ -66,7 +64,6 @@ for (const [prefix, set] of byPrefix) {
     symbols.push(
       `<symbol id="${prefix}-${name}" viewBox="0 0 ${width} ${height}">${icon.body}</symbol>`,
     );
-    names.push(`${prefix}:${name}`);
   }
 }
 for (const [name, parts] of Object.entries(NO_IMAGE_ICONS)) {
@@ -88,10 +85,6 @@ writeFileSync(
 export const ICON_SYMBOLS: Record<string, string> = {
 ${entries.join("\n")}
 }
-
-export const SPRITE_ICONS: ReadonlySet<string> = new Set([
-${names.map((name) => `  '${name}',`).join("\n")}
-])
 `,
 );
 console.log(

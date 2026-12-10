@@ -2,15 +2,6 @@
 useSeoMeta({
   title: 'Запрошення',
 })
-// The handwritten font is only needed here
-useHead({
-  link: [
-    {
-      rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap',
-    },
-  ],
-})
 </script>
 <template>
   <div
