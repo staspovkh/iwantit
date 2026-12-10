@@ -19,13 +19,16 @@ export function useEntities<T extends { id: string; order?: number | null }>(
     () => [],
   )
 
+  // Immediate, so data already there (e.g. a list rendered on the server)
+  // shows at once; watchers don't fire during server rendering otherwise
   watch(
     () => data?.value,
     (newData) => {
-      if (newData) {
+      if (newData && (newData.length || entities.value.length)) {
         entities.value = newData
       }
     },
+    { immediate: true },
   )
 
   const get = async (force?: boolean) => {

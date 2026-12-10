@@ -128,7 +128,7 @@ const menuItems = computed<ActionMenuItem[]>(() =>
         :to="item.link"
         variant="icon"
         small
-        class="sm:!hidden absolute top-1 right-1"
+        class="sm:!hidden absolute top-2 right-2"
         :title="$t('global.toShop')"
         :aria-label="$t('global.toShop')"
       >

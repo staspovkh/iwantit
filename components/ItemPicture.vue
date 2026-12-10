@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NO_IMAGE_ICONS, pickNoImageIcon } from '~/utils/noImage'
+import { ensureIconSymbol } from '~/utils/iconSprite'
+import { pickNoImageIcon } from '~/utils/noImage'
 
 // A wish's picture inside its coloured frame (the parent gives the colour,
 // border, rounding and overflow-hidden):
@@ -31,9 +32,13 @@ watch(
 )
 const photo = computed(() => (props.src && !failed.value ? props.src : null))
 const cutOut = usePictureAlpha(() => photo.value)
-const icon = computed(
-  () => NO_IMAGE_ICONS[pickNoImageIcon(props.name, props.seed)],
+// The icon's lines are a symbol in the page's sprite (utils/iconSprite)
+const iconId = computed(
+  () => `noimage-${pickNoImageIcon(props.name, props.seed)}`,
 )
+onMounted(() => {
+  watch(iconId, ensureIconSymbol, { immediate: true })
+})
 </script>
 <template>
   <Image
@@ -57,7 +62,6 @@ const icon = computed(
     ]"
     aria-hidden="true"
   >
-    <!-- eslint-disable vue/no-v-html -- static icon paths from utils/noImage -->
     <svg
       viewBox="0 0 24 24"
       fill="none"
@@ -66,8 +70,8 @@ const icon = computed(
       stroke-linecap="round"
       stroke-linejoin="round"
       :class="iconClass ?? 'w-1/2 max-w-[72px] h-auto'"
-      v-html="icon.join('')"
-    />
-    <!-- eslint-enable vue/no-v-html -->
+    >
+      <use :href="`#${iconId}`" />
+    </svg>
   </span>
 </template>

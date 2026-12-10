@@ -10,6 +10,27 @@ const { t } = useI18n()
 const toast = useToast()
 const { confirm } = useConfirm()
 const { user, guestId } = useUser()
+
+// The list is fetched on the server too (with the visitor's cookies): link
+// previews get og:* tags, and the first render already has the right
+// header (own or friend's list) instead of a skeleton
+const requestFetch = useRequestFetch()
+const { data: seoWishlist } = await useAsyncData(
+  `wishlist-seo-${wishlistId}`,
+  () =>
+    requestFetch('/api/wishlist', {
+      method: 'POST',
+      body: { id: wishlistId },
+    })
+      .then((result) => (result.ok ? result.payload : null))
+      .catch(() => null),
+)
+// Seeded before useWishlist, which builds the items from this state
+const listState = useState<unknown>(`wishlist-${wishlistId}`, () => null)
+if (!listState.value && seoWishlist.value) {
+  listState.value = seoWishlist.value
+}
+
 const {
   loading: wishlistLoading,
   wishlist,
@@ -30,20 +51,6 @@ const { loading: wishlistsLoading, addWishlist } = useWishlists()
 const loading = computed(() => wishlistLoading.value || wishlistsLoading.value)
 const loaded = ref(false)
 const notFound = ref(false)
-
-// Server-side fetch only for link previews in messengers (og:* tags);
-// the page itself loads the list on the client as before
-const requestFetch = useRequestFetch()
-const { data: seoWishlist } = await useAsyncData(
-  `wishlist-seo-${wishlistId}`,
-  () =>
-    requestFetch('/api/wishlist', {
-      method: 'POST',
-      body: { id: wishlistId },
-    })
-      .then((result) => (result.ok ? result.payload : null))
-      .catch(() => null),
-)
 
 // Friends can keep this list under «Збережені»
 const {
@@ -494,7 +501,29 @@ definePageMeta({
   <div>
     <NotFound v-if="notFound" />
     <div v-else-if="!loaded && !wishlist">
+      <NuxtLink
+        v-if="user"
+        to="/my"
+        class="inline-flex items-center gap-1.5 mb-4 font-bold hover:text-primary"
+      >
+        <Icon name="ic:round-arrow-back" size="20" />
+        {{ $t('nav.wishlists') }}
+      </NuxtLink>
       <WishlistHeroSkeleton />
+      <!-- Tag tabs: the real row is pt-1 pb-2 around 44px chips -->
+      <div
+        class="flex gap-2 pt-1 pb-2 mb-6 md:mb-8 overflow-hidden animate-pulse"
+        aria-hidden="true"
+      >
+        <span
+          v-for="(width, index) in ['w-20', 'w-28', 'w-24', 'w-20', 'w-16']"
+          :key="index"
+          :class="[
+            'h-11 shrink-0 rounded-[12px] bg-white/60 border-2 border-ink/15',
+            width,
+          ]"
+        />
+      </div>
       <div
         class="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] sm:gap-7"
       >
@@ -503,8 +532,10 @@ definePageMeta({
     </div>
     <WishlistLayout v-else-if="wishlist" :loading="loading && loaded">
       <template #hero>
+        <!-- Any signed-in visitor: known from the session, so it's there
+             during loading too and the header doesn't jump -->
         <NuxtLink
-          v-if="canEdit"
+          v-if="user"
           to="/my"
           class="inline-flex items-center gap-1.5 mb-4 font-bold hover:text-primary"
         >

@@ -139,7 +139,8 @@ useSeoMeta({ title: t('account.tags.title') })
             </p>
           </div>
           <ToolbarAction
-            v-if="!sortingMode && tags.length > 1"
+            v-if="!sortingMode && (tags.length > 1 || !loaded)"
+            :disabled="!loaded"
             icon="ic:baseline-swap-vert"
             :label="$t('global.sort')"
             @click="startSorting()"

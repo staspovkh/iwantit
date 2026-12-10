@@ -64,14 +64,21 @@ export const imageHasAlpha = (bytes: Uint8Array) => {
   return false
 }
 
-// The first bytes of a remote image, without downloading all of it
+// The first bytes of a remote image, without downloading all of it;
+// null when the host doesn't give the image
 export const readImageHead = async (url: string) => {
   const response = await fetch(url, {
-    headers: { Range: `bytes=0-${MAX_BYTES - 1}`, Accept: 'image/*' },
+    headers: {
+      Range: `bytes=0-${MAX_BYTES - 1}`,
+      Accept: 'image/*',
+      // Some image hosts refuse requests without a browser-like agent
+      'User-Agent':
+        'Mozilla/5.0 (compatible; iWantIt/1.0; +https://iwantit.com.ua)',
+    },
     signal: AbortSignal.timeout(5000),
   })
   if (!response.ok || !response.body) {
-    return new Uint8Array()
+    return null
   }
   const reader = response.body.getReader()
   const parts: Uint8Array[] = []

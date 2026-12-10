@@ -194,8 +194,16 @@ definePageMeta({
           class="flex flex-wrap items-end justify-between gap-4 mb-8 md:mb-10"
         >
           <div>
-            <p v-if="firstName" class="font-bold text-ink-soft text-lg">
-              {{ $t('account.hello', { name: firstName }) }}
+            <!-- The greeting line keeps its height while the name loads -->
+            <p class="flex items-center h-7 font-bold text-ink-soft text-lg">
+              <template v-if="firstName">
+                {{ $t('account.hello', { name: firstName }) }}
+              </template>
+              <span
+                v-else-if="!loaded"
+                class="h-4 w-28 rounded-full bg-bg-deep animate-pulse"
+                aria-hidden="true"
+              />
             </p>
             <h1
               class="font-display font-bold text-[32px]/10 md:text-[44px]/[3.25rem]"
@@ -203,14 +211,24 @@ definePageMeta({
               {{ $t('account.wishlists.title') }}
             </h1>
           </div>
-          <div v-if="!sortingMode && wishlists.length" class="flex gap-2">
+          <!-- Shown disabled while the lists load, so the header doesn't jump -->
+          <div
+            v-if="!sortingMode && (wishlists.length || !loaded)"
+            class="flex gap-2"
+          >
             <ToolbarAction
-              v-if="wishlists.length > 1"
+              v-if="wishlists.length > 1 || !loaded"
+              :disabled="!loaded"
               icon="ic:baseline-swap-vert"
               :label="$t('global.sort')"
               @click="startSorting()"
             />
-            <Action button icon="ic:round-plus" @click="openModal()">
+            <Action
+              button
+              icon="ic:round-plus"
+              :disabled="!loaded"
+              @click="openModal()"
+            >
               {{ $t('wishlist.addShort') }}
             </Action>
           </div>

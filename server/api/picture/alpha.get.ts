@@ -17,12 +17,17 @@ export default defineEventHandler(async (event) => {
   if (!parsed.success) {
     throw createError({ statusCode: 400, statusMessage: 'Bad url' })
   }
-  let alpha = false
+  let head: Uint8Array | null = null
   try {
-    alpha = imageHasAlpha(await readImageHead(parsed.data.url))
+    head = await readImageHead(parsed.data.url)
   } catch {
-    // Unreachable or slow: treat as an ordinary photo
+    // Unreachable or slow: treat as an ordinary photo for now
   }
-  setHeader(event, 'Cache-Control', 'public, max-age=2592000, immutable')
-  return { alpha }
+  // Cache an answer for a month, a failure only briefly so it's retried
+  setHeader(
+    event,
+    'Cache-Control',
+    head ? 'public, max-age=2592000, immutable' : 'public, max-age=300',
+  )
+  return { alpha: head ? imageHasAlpha(head) : false }
 })
