@@ -35,18 +35,20 @@ const taken = computed(
       <div class="p-4 pt-6 md:p-6">
         <div
           :class="[
-            'relative aspect-square p-3 md:p-4 border-2 border-ink rounded-[22px]',
+            'relative aspect-square border-2 border-ink rounded-[22px]',
             itemColor(index),
           ]"
         >
-          <Image
-            :class="[
-              'w-full h-full bg-white border-2 border-ink rounded-[14px]',
-              { 'opacity-60 grayscale': taken || item.completed },
-            ]"
-            :src="item.picture?.[0]"
-            alt=""
-          />
+          <div class="absolute inset-0 overflow-hidden rounded-[20px]">
+            <ItemPicture
+              :src="item.picture?.[0]"
+              :name="item.name"
+              :seed="item.id"
+              :dimmed="Boolean(taken || item.completed)"
+              whole
+              icon-class="w-1/2 max-w-[120px] h-auto"
+            />
+          </div>
           <span
             v-if="(item.level ?? 0) > 0"
             :class="[

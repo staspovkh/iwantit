@@ -75,7 +75,7 @@ const menuItems = computed<ActionMenuItem[]>(() =>
       <button
         type="button"
         :class="[
-          'block w-full aspect-square p-1.5 sm:p-2.5 cursor-pointer',
+          'block w-full aspect-square overflow-hidden cursor-pointer',
           'rounded-[14px] sm:rounded-[16px] border-2 border-ink',
           color,
         ]"
@@ -83,13 +83,11 @@ const menuItems = computed<ActionMenuItem[]>(() =>
         tabindex="-1"
         @click="$emit('details')"
       >
-        <Image
-          :class="[
-            'w-full h-full bg-white border-2 border-ink rounded-[8px] sm:rounded-[10px]',
-            { 'opacity-60 grayscale': dimmed },
-          ]"
+        <ItemPicture
           :src="item.picture?.[0]"
-          alt=""
+          :name="item.name"
+          :seed="item.id"
+          :dimmed="dimmed"
           :preload="preload"
         />
       </button>

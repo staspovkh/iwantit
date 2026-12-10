@@ -12,19 +12,23 @@ const props = withDefaults(
     height?: string | number
     fetchpriority?: 'high' | 'low' | 'auto'
     wrapperTag?: string
+    fit?: 'cover' | 'contain'
   }>(),
   {
     alt: '',
     loading: 'lazy',
     wrapperTag: 'span',
+    fit: 'cover',
   },
 )
 
 const errorLoading = ref(false)
 const noImage = '/images/noimage.svg'
 
+const emit = defineEmits<{ failed: [] }>()
 const handleError = () => {
   errorLoading.value = true
+  emit('failed')
 }
 
 const imageRef = ref()
@@ -47,7 +51,10 @@ onMounted(() => {
   <component :is="wrapperTag" class="block overflow-hidden">
     <NuxtImg
       ref="imageRef"
-      :class="['block w-full h-full object-cover']"
+      :class="[
+        'block w-full h-full',
+        fit === 'contain' ? 'object-contain' : 'object-cover',
+      ]"
       :src="errorLoading ? noImage : src || noImage"
       :sizes="sizes"
       :format="format"

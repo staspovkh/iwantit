@@ -258,15 +258,17 @@ definePageMeta({
                 v-for="cell in 4"
                 :key="cell"
                 :class="[
-                  'block aspect-square p-1.5 border-2 border-ink rounded-[12px]',
+                  'block aspect-square overflow-hidden border-2 border-ink rounded-[12px]',
                   itemColor(cell - 1),
                 ]"
               >
-                <Image
-                  v-if="wishlist.item?.[cell - 1]?.picture?.[0]"
-                  class="w-full h-full bg-white border-2 border-ink rounded-[7px]"
-                  :src="wishlist.item[cell - 1]!.picture![0]"
-                  alt=""
+                <ItemPicture
+                  v-if="wishlist.item?.[cell - 1]"
+                  :src="wishlist.item[cell - 1]!.picture?.[0]"
+                  :name="wishlist.item[cell - 1]!.name"
+                  :seed="wishlist.item[cell - 1]!.id"
+                  pad-class="p-1"
+                  icon-class="w-3/5 h-auto"
                 />
               </span>
             </div>

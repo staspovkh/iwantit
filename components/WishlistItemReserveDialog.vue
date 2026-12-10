@@ -44,7 +44,13 @@ const submit = () => {
             itemColor(index),
           ]"
         >
-          <Image class="w-full h-full" :src="item.picture?.[0]" alt="" />
+          <ItemPicture
+            :src="item.picture?.[0]"
+            :name="item.name"
+            :seed="item.id"
+            pad-class="p-1"
+            icon-class="w-9 h-9"
+          />
         </span>
         <span class="min-w-0">
           <span class="block font-bold line-clamp-2">{{ item.name }}</span>

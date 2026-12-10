@@ -686,7 +686,13 @@ definePageMeta({
             itemColor(index),
           ]"
         >
-          <Image class="w-full h-full" :src="item.picture?.[0]" alt="" />
+          <ItemPicture
+            :src="item.picture?.[0]"
+            :name="item.name"
+            :seed="item.id"
+            pad-class="p-2 pb-8"
+            icon-class="w-1/2 max-w-[56px] h-auto -mt-4"
+          />
           <span
             class="absolute inset-x-0 bottom-0 px-2 py-1 bg-white border-t-2 border-ink text-xs font-bold truncate"
           >
