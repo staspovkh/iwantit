@@ -1,0 +1,20 @@
+# iWantIt
+
+> iWantIt is a free Ukrainian-language wishlist service. People collect gifts they really want from any online shop, share the list with a link, and friends reserve gifts so nobody buys the same thing twice.
+
+Key facts:
+
+- Interface language: Ukrainian. Site: https://iwantit.com.ua
+- Anyone can view a public wishlist by its link without signing in; reserving a gift needs no account either, and the list owner never sees who reserved what.
+- Sign-in is with a Google account. Signed-in users create lists, add wishes by pasting a shop link (name, price and photo are filled in automatically), group wishes with tags and mark how much they want each one.
+- Lists can be shared with co-owners, saved under «Збережені» (saved friends' lists), and accompanied by profile cards with clothing and shoe sizes and likes.
+
+## Pages
+
+- [Home](https://iwantit.com.ua/): what the service does and how it works
+- [Example wishlist](https://iwantit.com.ua/stas): a public list as friends see it, with tags and reservations
+
+## Optional
+
+- [My lists](https://iwantit.com.ua/my): the signed-in user's wishlists (requires sign-in)
+- [Saved lists](https://iwantit.com.ua/my/saved): friends' lists the user saved (requires sign-in)

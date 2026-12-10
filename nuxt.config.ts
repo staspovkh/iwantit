@@ -89,6 +89,11 @@ export default defineNuxtConfig({
     // No <i18n-t> and friends in the app: leave them out of the bundle
     bundle: { fullInstall: false },
   },
+  // All CSS (Tailwind + components) goes inline into the HTML, so no
+  // stylesheet request blocks the first paint
+  features: {
+    inlineStyles: true,
+  },
   experimental: {
     defaults: {
       nuxtLink: {

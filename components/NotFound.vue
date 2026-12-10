@@ -36,9 +36,7 @@ const { user } = useUser()
       <Action v-if="user" button to="/my">
         {{ $t('notFound.myLists') }}
       </Action>
-      <ClientOnly v-else>
-        <LoginButton />
-      </ClientOnly>
+      <LoginButton v-else />
     </div>
   </section>
 </template>

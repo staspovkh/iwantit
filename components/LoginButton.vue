@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// Rendered on the server like any button, so it is there with the first
+// paint; the sign-in itself starts once the page is interactive
 defineProps<{ small?: boolean; variant?: 'sun' }>()
 const { login } = useUser()
 </script>

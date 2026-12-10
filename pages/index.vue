@@ -84,9 +84,7 @@ definePageMeta({
           {{ $t('landing.description') }}
         </p>
         <div class="flex flex-wrap gap-3 mt-8">
-          <ClientOnly>
-            <LoginButton class="max-sm:w-full" />
-          </ClientOnly>
+          <LoginButton class="max-sm:w-full" />
           <Action button secondary to="#how" class="max-sm:w-full">
             {{ $t('landing.how') }}
           </Action>
@@ -240,9 +238,7 @@ definePageMeta({
         <p class="max-w-lg mx-auto mt-3 text-lg/7 text-white/90 font-medium">
           {{ $t('landing.finalText') }}
         </p>
-        <ClientOnly>
-          <LoginButton variant="sun" class="mx-auto mt-8 max-sm:w-full" />
-        </ClientOnly>
+        <LoginButton variant="sun" class="mx-auto mt-8 max-sm:w-full" />
       </div>
     </section>
   </div>
