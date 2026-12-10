@@ -72,6 +72,11 @@ export const fields: Record<string, Input> = {
     value: false,
     fancy: true,
   },
+  profile: {
+    type: 'select',
+    label: 'profile.listOptions.label',
+    options: [],
+  },
   level: {
     type: 'select',
     label: 'forms.level',

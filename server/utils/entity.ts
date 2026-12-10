@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { H3Event } from 'h3'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import type { EntityType } from '~/types/entities'
 import {
   entityPayloadSchema,
@@ -25,6 +26,19 @@ const getAllBodySchema = z.object({
     .array(z.tuple([z.string(), z.enum(['in', 'eq']), z.unknown()]))
     .optional(),
 })
+
+// Lists the signed-in user co-owns
+export const sharedWishlistIds = async (event: H3Event) => {
+  const userId = event.context.supabase?.user?.id
+  if (!userId) {
+    return []
+  }
+  const { data } = await (event.context.supabase.client as SupabaseClient)
+    .from('wishlist_member')
+    .select('wishlist')
+    .eq('user', userId)
+  return (data ?? []).map((row: { wishlist: string }) => row.wishlist)
+}
 
 export const getEntities = async (
   event: H3Event,
@@ -72,6 +86,16 @@ export const getEntities = async (
     query.eq('reserve', reservedBy)
   } else if (ePublic) {
     query.eq('public', true)
+  } else if (entityType === 'wishlist') {
+    // «Мої списки»: own lists and the ones I co-own
+    const userId = event.context.supabase?.user?.id
+    const shared = await sharedWishlistIds(event)
+    query.or(
+      [
+        `user.eq.${userId}`,
+        ...(shared.length ? [`id.in.(${shared.join(',')})`] : []),
+      ].join(','),
+    )
   } else {
     query.eq('user', event.context.supabase?.user?.id)
   }
@@ -157,10 +181,9 @@ export const getEntity = async (
 
   const { data, error } = await query.single()
 
-  if (
-    !error &&
-    (data?.public || data.user === event.context.supabase.user?.id)
-  ) {
+  // Row level security returns only lists the viewer may see: public,
+  // own or co-owned
+  if (!error && data) {
     const { data: parsedData } = entitySchema
       .merge(entityPayloadSchema.partial())
       .safeParse({
@@ -213,7 +236,7 @@ export const addEntity = async (
     if ('id' in data && data.id) {
       const { id, ...rest } = data
       query = query.update(rest).eq('id', id)
-      if (!skipUserCheck) {
+      if (!skipUserCheck && entityType !== 'item') {
         query = query.eq('user', event.context.supabase.user.id)
       }
     } else {
@@ -246,11 +269,15 @@ export const removeEntity = async (
   const entityType = entityTypeSchema.parse(type)
   const { id } = removeBodySchema.parse(body)
 
-  const { error } = await event.context.supabase.client
+  const query = event.context.supabase.client
     .from(entityTables[entityType])
     .delete()
-    .eq('user', event.context.supabase.user.id)
     .eq('id', id)
+  // Wishes: any editor of the list may delete them (checked by RLS)
+  if (entityType !== 'item') {
+    query.eq('user', event.context.supabase.user.id)
+  }
+  const { error } = await query
 
   if (error) {
     return {

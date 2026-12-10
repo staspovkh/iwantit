@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Wishlist, WishlistItem } from '~/types/entities'
+import type { PublicProfileCard } from '~/types/profile'
 
 const route = useRoute<'wishlistId'>()
 const router = useRouter()
@@ -44,9 +45,91 @@ const { data: seoWishlist } = await useAsyncData(
       .catch(() => null),
 )
 
-const isOwner = computed(() => {
+// Friends can keep this list under «Збережені»
+const {
+  isSaved,
+  save,
+  unsave,
+  getSaved,
+  savePending,
+  loading: savedLoading,
+} = useSaved()
+const listSaved = computed(() => isSaved(wishlist.value?.id))
+const toggleSaved = () => {
+  const id = wishlist.value?.id
+  if (!id) {
+    return
+  }
+  if (listSaved.value) {
+    unsave(id)
+  } else {
+    save(id)
+  }
+}
+// Signed in (also right after the sign-in a guest started with «Зберегти»)
+watch(
+  [() => user.value?.id, () => wishlist.value?.id],
+  async ([userId, listId]) => {
+    if (import.meta.client && userId && listId) {
+      await getSaved()
+      savePending(listId)
+    }
+  },
+  { immediate: true },
+)
+
+// The owner controls the list itself; co-owners («editor») manage wishes
+const isListOwner = computed(() => {
   return Boolean(user.value) && wishlist.value?.user === user.value?.id
 })
+const canEdit = computed(
+  () => isListOwner.value || wishlist.value?.role === 'editor',
+)
+const membersOpen = ref(false)
+const onLeft = async () => {
+  membersOpen.value = false
+  clearNuxtState((key) => key.startsWith('entities-wishlist'))
+  toast.success(t('members.left'))
+  await navigateTo('/account')
+}
+
+const canSave = computed(
+  () => Boolean(wishlist.value?.public) && !canEdit.value,
+)
+
+// Whose list it is and its questionnaire, as friends see them
+const listOwner = ref<{
+  ownerName: string | null
+  card: PublicProfileCard | null
+} | null>(null)
+const profileOpen = ref(false)
+const ownerName = computed(
+  () => listOwner.value?.ownerName || listOwner.value?.card?.name || '',
+)
+const showProfileButton = computed(() =>
+  Boolean(listOwner.value?.card && cardHasContent(listOwner.value.card)),
+)
+watch(
+  [() => wishlist.value?.id, () => wishlist.value?.public, canEdit],
+  async ([id, listPublic, owner]) => {
+    listOwner.value = null
+    if (!import.meta.client || !id || !listPublic || owner) {
+      return
+    }
+    try {
+      const { ok, payload } = await $fetch('/api/profile/public', {
+        method: 'POST',
+        body: { wishlist: id },
+      })
+      if (ok && payload && wishlist.value?.id === id) {
+        listOwner.value = payload
+      }
+    } catch {
+      listOwner.value = null
+    }
+  },
+  { immediate: true },
+)
 
 // Owners don't see reservations unless they ask to, to keep the surprise
 const showReservations = useCookie<boolean>('showReservations', {
@@ -56,7 +139,7 @@ const showReservations = useCookie<boolean>('showReservations', {
 
 const statusRank = (item: WishlistItem) => {
   if (item.completed) return 2
-  if (!isOwner.value && item.reserve) return 1
+  if (!canEdit.value && item.reserve) return 1
   return 0
 }
 
@@ -64,7 +147,7 @@ const statusRank = (item: WishlistItem) => {
 const visibleItems = computed(() =>
   (items.value ?? [])
     .map((item) =>
-      isOwner.value && !showReservations.value
+      canEdit.value && !showReservations.value
         ? { ...item, reserve: null, reserve_message: null }
         : item,
     )
@@ -258,7 +341,7 @@ const processItemReservation = async (item: WishlistItem, add?: boolean) => {
     return
   }
   if (
-    !isOwner.value ||
+    !canEdit.value ||
     (await confirm({
       title: t('confirm.unreserveTitle', { name: item.name ?? '' }),
       confirmLabel: t('global.unreserve'),
@@ -341,8 +424,16 @@ const ownerMenu = computed(() =>
     {
       label: t('wishlist.edit'),
       icon: 'ic:outline-edit',
+      hidden: !isListOwner.value,
       handler: () => {
         editOpen.value = true
+      },
+    },
+    {
+      label: t('members.title'),
+      icon: 'ic:outline-group',
+      handler: () => {
+        membersOpen.value = true
       },
     },
     {
@@ -415,7 +506,7 @@ definePageMeta({
     <WishlistLayout v-else-if="wishlist" :loading="loading && loaded">
       <template #hero>
         <NuxtLink
-          v-if="isOwner"
+          v-if="canEdit"
           to="/account"
           class="inline-flex items-center gap-1.5 mb-4 font-bold hover:text-primary"
         >
@@ -431,7 +522,7 @@ definePageMeta({
           <div class="flex flex-col md:flex-row md:items-end gap-5 md:gap-8">
             <div class="flex items-start gap-4 min-w-0 flex-1">
               <span
-                v-if="!isOwner"
+                v-if="!canEdit"
                 :class="[
                   'hidden sm:flex items-center justify-center w-16 h-16 shrink-0',
                   'bg-pink border-2 border-ink rounded-full shadow-pop-sm',
@@ -439,11 +530,24 @@ definePageMeta({
                 ]"
                 aria-hidden="true"
               >
-                {{ (wishlist.name || '?').trim().charAt(0).toUpperCase() }}
+                {{
+                  (ownerName || wishlist.name || '?')
+                    .trim()
+                    .charAt(0)
+                    .toUpperCase()
+                }}
               </span>
               <div class="min-w-0">
-                <p v-if="!isOwner" class="font-bold text-ink-soft">
+                <p
+                  v-if="canEdit && !isListOwner"
+                  class="inline-flex items-center gap-1.5 font-bold text-ink-soft"
+                >
+                  <Icon name="ic:outline-group" size="18" />
+                  {{ $t('members.sharedKicker') }}
+                </p>
+                <p v-if="!canEdit" class="font-bold text-ink-soft">
                   {{ $t('wishlist.guestKicker') }}
+                  <template v-if="ownerName">· {{ ownerName }}</template>
                 </p>
                 <h1
                   class="font-display font-bold text-[28px]/9 md:text-[40px]/12 break-words"
@@ -451,7 +555,7 @@ definePageMeta({
                   {{ wishlist.name }}
                 </h1>
                 <div class="flex flex-wrap items-center gap-2 mt-3">
-                  <template v-if="isOwner">
+                  <template v-if="canEdit">
                     <span class="font-bold">
                       {{
                         $t(`wishlist.count.${pluralIndex(allItems.length)}`, {
@@ -506,7 +610,31 @@ definePageMeta({
               class="flex flex-wrap items-center gap-2 sm:gap-3"
             >
               <Action
-                v-if="wishlist.public || isOwner"
+                v-if="showProfileButton"
+                button
+                secondary
+                icon="ic:outline-badge"
+                class="max-sm:flex-1"
+                @click="profileOpen = true"
+              >
+                {{ $t('profile.guest.button') }}
+              </Action>
+              <Action
+                v-if="canSave"
+                button
+                secondary
+                :icon="
+                  listSaved ? 'ic:round-bookmark' : 'ic:round-bookmark-border'
+                "
+                :disabled="savedLoading"
+                :aria-pressed="listSaved"
+                class="max-sm:flex-1"
+                @click="toggleSaved()"
+              >
+                {{ $t(listSaved ? 'saved.saved' : 'saved.save') }}
+              </Action>
+              <Action
+                v-if="wishlist.public || canEdit"
                 button
                 secondary
                 icon="ic:outline-share"
@@ -515,7 +643,7 @@ definePageMeta({
               >
                 {{ $t('share.button') }}
               </Action>
-              <template v-if="isOwner">
+              <template v-if="canEdit">
                 <Action
                   button
                   icon="ic:round-plus"
@@ -570,9 +698,9 @@ definePageMeta({
       </ul>
       <EmptyState
         v-else-if="!items.length"
-        :title="$t(isOwner ? 'empty.items.title' : 'empty.items.guestTitle')"
-        :text="$t(isOwner ? 'empty.items.text' : 'empty.items.guestText')"
-        :action-label="isOwner ? $t('empty.items.action') : undefined"
+        :title="$t(canEdit ? 'empty.items.title' : 'empty.items.guestTitle')"
+        :text="$t(canEdit ? 'empty.items.text' : 'empty.items.guestText')"
+        :action-label="canEdit ? $t('empty.items.action') : undefined"
         @action="openItemEdit()"
       />
       <div
@@ -584,7 +712,7 @@ definePageMeta({
           :key="item.id"
           :item="item"
           :index="index"
-          :actions="isOwner"
+          :actions="canEdit"
           :preload="!index"
           @details="openDetails(item)"
           @edit="openItemEdit(item)"
@@ -615,7 +743,7 @@ definePageMeta({
         :item="detailsItem"
         :index="colorIndex(detailsItem)"
         :open="Boolean(detailsItem)"
-        :actions="isOwner"
+        :actions="canEdit"
         @close="closeDetails()"
         @edit="openItemEdit(detailsItem)"
         @reserve="processItemReservation(detailsItem, $event)"
@@ -643,6 +771,28 @@ definePageMeta({
           :wishlist="wishlist"
           :submitting="loading"
           @submitted="submitEdit($event)"
+        />
+      </Modal>
+      <Modal
+        :title="
+          ownerName
+            ? $t('profile.guest.title', { name: ownerName })
+            : $t('profile.guest.titleNoName')
+        "
+        :open="profileOpen && Boolean(listOwner?.card)"
+        @close="profileOpen = false"
+      >
+        <ProfileView v-if="listOwner?.card" :card="listOwner.card" />
+      </Modal>
+      <Modal
+        title="members.title"
+        :open="membersOpen && Boolean(wishlist?.id)"
+        @close="membersOpen = false"
+      >
+        <WishlistMembers
+          v-if="wishlist?.id"
+          :wishlist="wishlist.id"
+          @left="onLeft()"
         />
       </Modal>
       <WishlistItemReserveDialog

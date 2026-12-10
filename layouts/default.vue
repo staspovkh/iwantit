@@ -28,6 +28,8 @@ useSeoMeta({
 
 const nav = computed(() => [
   { to: '/account', label: 'nav.wishlists', exact: true },
+  { to: '/saved', label: 'nav.saved' },
+  { to: '/account/profile', label: 'nav.profile' },
   { to: '/account/tags', label: 'nav.tags' },
 ])
 const isActive = (item: { to: string; exact?: boolean }) =>

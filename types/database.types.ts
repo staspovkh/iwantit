@@ -14,13 +14,104 @@ export type Database = {
   }
   public: {
     Tables: {
+      profile: {
+        Row: {
+          created_at: string
+          id: string
+          name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          name?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string | null
+        }
+        Relationships: []
+      }
+      profile_card: {
+        Row: {
+          about: string | null
+          birthday_day: number | null
+          birthday_month: number | null
+          created_at: string
+          dislikes: string[]
+          dislikes_note: string | null
+          id: string
+          is_self: boolean
+          likes: NonNullable<Json>
+          likes_note: string | null
+          name: string | null
+          order: number
+          public: boolean
+          show_birthday: boolean
+          show_dislikes: boolean
+          show_likes: boolean
+          show_sizes: boolean
+          sizes: NonNullable<Json>
+          updated_at: string
+          user: string
+        }
+        ComputedFields: never
+        Insert: {
+          about?: string | null
+          birthday_day?: number | null
+          birthday_month?: number | null
+          created_at?: string
+          dislikes?: string[]
+          dislikes_note?: string | null
+          id?: string
+          is_self?: boolean
+          likes?: NonNullable<Json>
+          likes_note?: string | null
+          name?: string | null
+          order?: number
+          public?: boolean
+          show_birthday?: boolean
+          show_dislikes?: boolean
+          show_likes?: boolean
+          show_sizes?: boolean
+          sizes?: NonNullable<Json>
+          updated_at?: string
+          user?: string
+        }
+        Update: {
+          about?: string | null
+          birthday_day?: number | null
+          birthday_month?: number | null
+          created_at?: string
+          dislikes?: string[]
+          dislikes_note?: string | null
+          id?: string
+          is_self?: boolean
+          likes?: NonNullable<Json>
+          likes_note?: string | null
+          name?: string | null
+          order?: number
+          public?: boolean
+          show_birthday?: boolean
+          show_dislikes?: boolean
+          show_likes?: boolean
+          show_sizes?: boolean
+          sizes?: NonNullable<Json>
+          updated_at?: string
+          user?: string
+        }
+        Relationships: []
+      }
       wishlist: {
         Row: {
           created_at: string
           id: string
           name: string | null
           order: number
+          profile_card: string | null
           public: boolean
+          show_profile: boolean
           slug: string | null
           user: string | null
         }
@@ -30,7 +121,9 @@ export type Database = {
           id?: string
           name?: string | null
           order?: number
+          profile_card?: string | null
           public?: boolean
+          show_profile?: boolean
           slug?: string | null
           user?: string | null
         }
@@ -39,11 +132,60 @@ export type Database = {
           id?: string
           name?: string | null
           order?: number
+          profile_card?: string | null
           public?: boolean
+          show_profile?: boolean
           slug?: string | null
           user?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'wishlist_profile_card_fkey'
+            columns: ['profile_card']
+            isOneToOne: false
+            referencedRelation: 'profile_card'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      wishlist_invite: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          token: string
+          wishlist: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          token?: string
+          wishlist: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          token?: string
+          wishlist?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'wishlist_invite_wishlist_fkey'
+            columns: ['wishlist']
+            isOneToOne: false
+            referencedRelation: 'wishlist'
+            referencedColumns: ['id']
+          },
+        ]
       }
       wishlist_item: {
         Row: {
@@ -114,6 +256,63 @@ export type Database = {
           },
         ]
       }
+      wishlist_member: {
+        Row: {
+          created_at: string
+          user: string
+          wishlist: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user: string
+          wishlist: string
+        }
+        Update: {
+          created_at?: string
+          user?: string
+          wishlist?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'wishlist_member_wishlist_fkey'
+            columns: ['wishlist']
+            isOneToOne: false
+            referencedRelation: 'wishlist'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      wishlist_saved: {
+        Row: {
+          created_at: string
+          id: string
+          user: string
+          wishlist: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          user?: string
+          wishlist: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user?: string
+          wishlist?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'wishlist_saved_wishlist_fkey'
+            columns: ['wishlist']
+            isOneToOne: false
+            referencedRelation: 'wishlist'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       wishlist_tag: {
         Row: {
           created_at: string
@@ -144,7 +343,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_wishlist_invite: { Args: { p_token: string }; Returns: string }
+      can_edit_wishlist: { Args: { p_wishlist: string }; Returns: boolean }
+      first_name: { Args: { meta: Json }; Returns: string }
+      get_wishlist_invite: { Args: { p_token: string }; Returns: Json }
+      list_profile_card: { Args: { p_wishlist: string }; Returns: Json }
+      wishlist_owner_names: {
+        Args: { p_wishlists: string[] }
+        Returns: {
+          name: string
+          wishlist: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

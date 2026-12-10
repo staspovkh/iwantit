@@ -219,7 +219,7 @@ defineExpose({
         <template #tag="{ option, handleTagRemove, disabled }">
           <span
             :class="[
-              'flex items-center gap-1 rounded-[10px] border-2 border-ink bg-lavender px-2 py-0.5 font-bold text-sm',
+              'flex items-center gap-1 h-7 rounded-[10px] border-2 border-ink bg-lavender px-2 font-bold text-sm',
             ]"
             tabindex="-1"
             @keyup.enter="handleTagRemove(option, $event)"

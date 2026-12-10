@@ -14,11 +14,18 @@ export default defineEventHandler(async (event) => {
   const entity = entityTypeSchema.parse(event.context.params?.entity)
   const { list } = await readValidatedBody(event, bodySchema.parse)
 
-  const { error } = await event.context.supabase.client
-    .from(entityTables[entity])
-    .upsert(list)
+  // Plain updates: an upsert also runs the insert policy, which rejects
+  // rows that only carry id and order
+  const results = await Promise.all(
+    list.map(({ id, order }) =>
+      event.context.supabase.client
+        .from(entityTables[entity])
+        .update({ order })
+        .eq('id', id),
+    ),
+  )
 
-  if (error) {
+  if (results.some((result) => result.error)) {
     return {
       ok: false,
     }

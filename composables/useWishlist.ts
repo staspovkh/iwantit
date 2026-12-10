@@ -3,6 +3,8 @@ import type { Wishlist, WishlistItem, WishlistTag } from '~/types/entities'
 type WishlistExt = Wishlist & {
   item?: WishlistItem[]
   tag?: WishlistTag[]
+  // The viewer: owner, co-owner or nobody (from /api/wishlist)
+  role?: 'owner' | 'editor' | null
 }
 
 const isUuid = (value: string) =>

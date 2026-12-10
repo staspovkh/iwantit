@@ -5,12 +5,17 @@ const allowedRequests = [
   '/api/wishlist/public',
   '/api/reservation/add',
   '/api/reservation/remove',
+  '/api/profile/public',
+  '/api/members/invite-info',
 ]
 
 export default defineEventHandler(async (event) => {
   if (
     event.path.startsWith('/api/wishlist') ||
-    event.path.startsWith('/api/reservation')
+    event.path.startsWith('/api/reservation') ||
+    event.path.startsWith('/api/saved') ||
+    event.path.startsWith('/api/profile') ||
+    event.path.startsWith('/api/members')
   ) {
     const client = await serverSupabaseClient(event)
     const {

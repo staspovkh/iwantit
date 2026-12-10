@@ -8,6 +8,9 @@ const wishlistSchema = z.object({
   slug: z.string().nullish(),
   public: z.boolean().optional(),
   user: z.string().nullish(),
+  // Which questionnaire the list shows: null = the owner's own one
+  profile_card: z.string().nullish(),
+  show_profile: z.boolean().optional(),
 })
 export type Wishlist = z.infer<typeof wishlistSchema>
 

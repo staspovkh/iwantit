@@ -8,6 +8,10 @@ definePageMeta({
   middleware: defineNuxtRouteMiddleware(async () => {
     const { user } = useUser()
     if (user.value) {
+      const pending = usePendingSave().get()
+      if (pending?.path.match(/^\/(?!\/)/)) {
+        return navigateTo(pending.path)
+      }
       const localePath = useLocalePath()
       return navigateTo(localePath({ name: 'account' }))
     }

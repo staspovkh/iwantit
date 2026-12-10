@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { TileAction } from '~/components/Tile.vue'
 import type { ActionMenuItem } from '~/types'
 import type { Wishlist, WishlistItem } from '~/types/entities'
 
@@ -57,17 +58,51 @@ const confirmRemove = async (wishlist: Wishlist) => {
   }
 }
 
+// A list I co-own: someone else's, I only manage its wishes
+const isShared = (wishlist: Wishlist) => wishlist.user !== user.value?.id
+
+const confirmLeave = async (wishlist: Wishlist) => {
+  if (
+    await confirm({
+      title: t('members.leaveTitle'),
+      message: t('members.leaveText'),
+      confirmLabel: t('members.leave'),
+      danger: true,
+    })
+  ) {
+    const ok = await $fetch('/api/members/remove', {
+      method: 'POST',
+      body: { wishlist: wishlist.id, user: user.value?.id },
+    }).catch(() => ({ ok: false }))
+    if (ok.ok) {
+      toast.success(t('members.left'))
+      getWishlists(true)
+    } else {
+      toast.error(t('errors.remove'))
+    }
+  }
+}
+
 const menuItems = (wishlist: Wishlist): ActionMenuItem[] => [
   {
     label: t('global.edit'),
     icon: 'ic:outline-edit',
+    hidden: isShared(wishlist),
     handler: () => openModal(wishlist),
   },
   {
     label: t('global.remove'),
     icon: 'ic:outline-delete-forever',
     danger: true,
+    hidden: isShared(wishlist),
     handler: () => confirmRemove(wishlist),
+  },
+  {
+    label: t('members.leave'),
+    icon: 'ic:round-logout',
+    danger: true,
+    hidden: !isShared(wishlist),
+    handler: () => confirmLeave(wishlist),
   },
 ]
 
@@ -76,7 +111,12 @@ const countLabel = (wishlist: WishlistWithItems) => {
   return t(`wishlist.count.${pluralIndex(count)}`, { count })
 }
 const listPath = (wishlist: Wishlist) => `/${wishlist.slug || wishlist.id}`
-const firstName = computed(() => user.value?.name?.trim().split(/\s+/)[0] ?? '')
+// The name friends see (from the questionnaire), else the Google one
+const { name: profileName, getProfile } = useProfile()
+onMounted(() => getProfile())
+const firstName = computed(
+  () => profileName.value || user.value?.name?.trim().split(/\s+/)[0] || '',
+)
 
 const share = async (wishlist: Wishlist) => {
   const url = `${useRequestURL().origin}${listPath(wishlist)}`
@@ -86,6 +126,18 @@ const share = async (wishlist: Wishlist) => {
   } catch {
     toast.show(url, { timeout: 10000 })
   }
+}
+
+// Main tile button: share a public list, open a private one
+const tileAction = (wishlist: Wishlist): TileAction => {
+  if (wishlist.public) {
+    return {
+      label: t('share.button'),
+      icon: 'ic:outline-share',
+      handler: () => share(wishlist),
+    }
+  }
+  return { label: t('wishlist.open'), to: listPath(wishlist) }
 }
 
 const load = async () => {
@@ -192,85 +244,62 @@ definePageMeta({
         id="grid"
         class="grid gap-5 sm:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] sm:gap-7"
       >
-        <article
+        <Tile
           v-for="wishlist in (sortingMode
             ? sortingItems
             : wishlists) as WishlistWithItems[]"
           :key="wishlist.id"
-          :class="[
-            'card p-4 flex flex-col',
-            { 'cursor-grab select-none': sortingMode },
-          ]"
+          :title="wishlist.name"
+          :to="listPath(wishlist)"
+          :static="sortingMode"
+          :action="tileAction(wishlist)"
+          :menu="menuItems(wishlist)"
+          :class="['bg-white', { 'cursor-grab select-none': sortingMode }]"
         >
-          <NuxtLink
-            :to="sortingMode ? undefined : listPath(wishlist)"
-            class="grid grid-cols-4 gap-2"
-            tabindex="-1"
-            aria-hidden="true"
-          >
-            <span
-              v-for="cell in 4"
-              :key="cell"
-              :class="[
-                'block aspect-square p-1.5 border-2 border-ink rounded-[12px]',
-                itemColor(cell - 1),
-              ]"
-            >
-              <Image
-                v-if="wishlist.item?.[cell - 1]?.picture?.[0]"
-                class="w-full h-full bg-white border-2 border-ink rounded-[7px]"
-                :src="wishlist.item[cell - 1]!.picture![0]"
-                alt=""
-              />
-            </span>
-          </NuxtLink>
-          <NuxtLink
-            :to="sortingMode ? undefined : listPath(wishlist)"
-            class="mt-4 font-display font-bold text-xl/7 break-words hover:text-primary"
-          >
-            {{ wishlist.name }}
-          </NuxtLink>
-          <div class="flex flex-wrap items-center gap-2 mt-2">
-            <span class="font-semibold text-ink-muted">{{
-              countLabel(wishlist)
-            }}</span>
-            <span
-              :class="['badge', wishlist.public ? 'bg-mint' : 'bg-bg-deep']"
-            >
-              <Icon
-                :name="
-                  wishlist.public ? 'ic:outline-public' : 'ic:outline-lock'
-                "
-                size="14"
-              />
-              {{ $t(wishlist.public ? 'wishlist.public' : 'wishlist.private') }}
-            </span>
-          </div>
-          <div v-if="!sortingMode" class="flex items-center gap-2 mt-auto pt-5">
-            <Action
-              v-if="wishlist.public"
-              button
-              secondary
-              small
-              icon="ic:outline-share"
-              class="flex-1"
-              @click="share(wishlist)"
-            >
-              {{ $t('share.button') }}
-            </Action>
-            <Action
-              v-else
-              button
-              secondary
-              small
-              class="flex-1"
-              :to="listPath(wishlist)"
-            >
-              {{ $t('wishlist.open') }}
-            </Action>
-            <ActionMenu :items="menuItems(wishlist)" />
-          </div>
-        </article>
+          <template #media>
+            <div class="grid grid-cols-4 gap-2 mb-4" aria-hidden="true">
+              <span
+                v-for="cell in 4"
+                :key="cell"
+                :class="[
+                  'block aspect-square p-1.5 border-2 border-ink rounded-[12px]',
+                  itemColor(cell - 1),
+                ]"
+              >
+                <Image
+                  v-if="wishlist.item?.[cell - 1]?.picture?.[0]"
+                  class="w-full h-full bg-white border-2 border-ink rounded-[7px]"
+                  :src="wishlist.item[cell - 1]!.picture![0]"
+                  alt=""
+                />
+              </span>
+            </div>
+          </template>
+          <template #meta>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <span class="font-semibold text-ink-muted">{{
+                countLabel(wishlist)
+              }}</span>
+              <span v-if="isShared(wishlist)" class="badge bg-lavender">
+                <Icon name="ic:outline-group" size="14" />
+                {{ $t('members.sharedBadge') }}
+              </span>
+              <span
+                :class="['badge', wishlist.public ? 'bg-mint' : 'bg-bg-deep']"
+              >
+                <Icon
+                  :name="
+                    wishlist.public ? 'ic:outline-public' : 'ic:outline-lock'
+                  "
+                  size="14"
+                />
+                {{
+                  $t(wishlist.public ? 'wishlist.public' : 'wishlist.private')
+                }}
+              </span>
+            </div>
+          </template>
+        </Tile>
         <button
           v-if="!sortingMode"
           type="button"
