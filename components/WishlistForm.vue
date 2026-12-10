@@ -78,10 +78,7 @@ const linkPreview = computed(() => {
       <template #profile-after>
         <p class="-mt-2 mb-4 text-sm text-ink-muted">
           {{ $t('profile.listOptions.caption') }}
-          <NuxtLink
-            to="/account/profile"
-            class="font-bold text-primary underline"
-          >
+          <NuxtLink to="/my/profiles" class="font-bold text-primary underline">
             {{ $t('profile.listOptions.manage') }}
           </NuxtLink>
         </p>

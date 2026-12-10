@@ -1,4 +1,5 @@
 import type { Input } from '~/types'
+import { RESERVED_SLUGS, SLUG_PATTERN } from '~/utils/slug'
 
 export const fields: Record<string, Input> = {
   name: {
@@ -12,7 +13,8 @@ export const fields: Record<string, Input> = {
     label: 'forms.slug.label',
     caption: 'forms.slug.caption',
     minlength: 2,
-    pattern: '[a-z0-9_\\-]+',
+    pattern: SLUG_PATTERN,
+    notIn: RESERVED_SLUGS,
   },
   description: {
     type: 'textarea',

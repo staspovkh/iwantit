@@ -90,7 +90,7 @@ const onLeft = async () => {
   membersOpen.value = false
   clearNuxtState((key) => key.startsWith('entities-wishlist'))
   toast.success(t('members.left'))
-  await navigateTo('/account')
+  await navigateTo('/my')
 }
 
 const canSave = computed(
@@ -507,7 +507,7 @@ definePageMeta({
       <template #hero>
         <NuxtLink
           v-if="canEdit"
-          to="/account"
+          to="/my"
           class="inline-flex items-center gap-1.5 mb-4 font-bold hover:text-primary"
         >
           <Icon name="ic:round-arrow-back" size="20" />

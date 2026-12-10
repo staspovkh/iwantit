@@ -1,3 +1,4 @@
+import { isReservedSlug } from '~/utils/slug'
 import { addEntity } from '~/server/utils/entity'
 import { getItemPictures, removeStoredPictures } from '~/server/utils/pictures'
 
@@ -35,6 +36,9 @@ export default defineEventHandler(async (event) => {
     }
   }
   const entity = event.context.params?.entity
+  if (entity === 'wishlist' && isReservedSlug(body.slug)) {
+    return { ok: false, error: 'reserved_slug' }
+  }
   // An owner's edit that changes the picture: remember the old one to delete
   const oldPictures =
     entity === 'item' && body.id && 'picture' in body

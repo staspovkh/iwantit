@@ -48,7 +48,7 @@ definePageMeta({
       if (pending?.path.match(/^\/(?!\/)/)) {
         return navigateTo(pending.path)
       }
-      return navigateTo(useLocalePath()({ name: 'account' }))
+      return navigateTo(useLocalePath()({ name: 'my' }))
     }
   }),
 })

@@ -30,6 +30,8 @@ export interface InputTemplate {
   minlength?: number
   maxlength?: number
   pattern?: string
+  // Values the field can't take, such as reserved list addresses
+  notIn?: string[]
   caption?: string
   required?: boolean
   disabled?: boolean

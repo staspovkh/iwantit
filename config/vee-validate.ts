@@ -76,6 +76,13 @@ export const validationConfig = (i18n?: ReturnType<typeof useI18n>) => {
     },
   )
 
+  defineRule('notIn', (value: RuleValue, { values }: { values?: string[] }) => {
+    if (value && values?.includes(String(value).toLowerCase())) {
+      return prepareMessage('forms.errors.taken')
+    }
+    return true
+  })
+
   defineRule('email', (value: RuleValue, { customMessage }: RuleConfig) => {
     if (value && !rEmail.test(String(value))) {
       return prepareMessage(customMessage ?? 'forms.errors.email')

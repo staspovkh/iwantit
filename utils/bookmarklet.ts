@@ -1,6 +1,6 @@
 // "Add to wishlist" bookmarklet. It runs on the shop's page in the user's own
 // browser, collects the markup the parser needs (meta tags and JSON-LD) and
-// opens the app's /add page with it in the URL hash. The hash never reaches
+// opens the app's /my/add page with it in the URL hash. The hash never reaches
 // the server, and window.open is not limited by the shop's CSP or COOP.
 const bookmarkletSource = (origin: string) =>
   `(()=>{` +
@@ -11,7 +11,7 @@ const bookmarkletSource = (origin: string) =>
   `const h=t.outerHTML+[...d.querySelectorAll(s)]` +
   `.map(e=>e.outerHTML).join('');` +
   `const p=JSON.stringify({url:location.href,html:h});` +
-  `window.open(${JSON.stringify(`${origin}/add#`)}+encodeURIComponent(p),` +
+  `window.open(${JSON.stringify(`${origin}/my/add#`)}+encodeURIComponent(p),` +
   `'_blank')` +
   `})()`
 

@@ -61,7 +61,7 @@ definePageMeta({
     <div v-if="!parsing" class="max-w-[1060px] card p-5 md:p-8">
       <p v-if="!wishlists.length" class="text-center">
         {{ $t('bookmarklet.noWishlists') }}
-        <Action class="underline" :to="localePath('/account')">
+        <Action class="underline" :to="localePath('/my')">
           {{ $t('account.wishlists.title') }}
         </Action>
       </p>

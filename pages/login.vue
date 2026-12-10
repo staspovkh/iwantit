@@ -13,7 +13,7 @@ definePageMeta({
         return navigateTo(pending.path)
       }
       const localePath = useLocalePath()
-      return navigateTo(localePath({ name: 'account' }))
+      return navigateTo(localePath({ name: 'my' }))
     }
   }),
 })
@@ -21,7 +21,7 @@ definePageMeta({
 watch(user, () => {
   if (user.value) {
     const localePath = useLocalePath()
-    return navigateTo(localePath({ name: 'account' }))
+    return navigateTo(localePath({ name: 'my' }))
   }
 })
 </script>

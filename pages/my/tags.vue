@@ -181,7 +181,11 @@ useSeoMeta({ title: t('account.tags.title') })
           :title="$t('empty.tags.title')"
           :text="$t('empty.tags.text')"
         />
-        <ul v-if="tags.length" ref="sortingEl" class="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <ul
+          v-if="tags.length"
+          ref="sortingEl"
+          class="grid grid-cols-[minmax(0,1fr)] gap-3"
+        >
           <li
             v-for="(tag, index) in sortingMode ? sortingItems : tags"
             :key="tag.id"

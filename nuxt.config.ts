@@ -10,6 +10,16 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
   },
+  // Old addresses, kept so shared and bookmarked links still work
+  routeRules: {
+    '/account': { redirect: { to: '/my', statusCode: 301 } },
+    '/account/tags': { redirect: { to: '/my/tags', statusCode: 301 } },
+    '/account/profile': { redirect: { to: '/my/profiles', statusCode: 301 } },
+    '/saved': { redirect: { to: '/my/saved', statusCode: 301 } },
+    '/add': { redirect: { to: '/my/add', statusCode: 301 } },
+    '/invitation': { redirect: { to: '/p/nazar-invite', statusCode: 301 } },
+    '/nazar-invite': { redirect: { to: '/p/nazar-invite', statusCode: 301 } },
+  },
   nitro: {
     experimental: {
       openAPI: true,

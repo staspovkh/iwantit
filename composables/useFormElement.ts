@@ -28,6 +28,10 @@ export const useFormElement = <T extends InputValue>(
       }
     }
 
+    if (props.notIn?.length) {
+      resultRules.notIn = { values: props.notIn }
+    }
+
     if (props.type === 'email') {
       resultRules.email = true
     }

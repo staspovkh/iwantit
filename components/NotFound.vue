@@ -33,7 +33,7 @@ const { user } = useUser()
     </p>
     <div class="flex flex-wrap justify-center gap-3 mt-8">
       <Action button secondary to="/">{{ $t('notFound.home') }}</Action>
-      <Action v-if="user" button to="/account">
+      <Action v-if="user" button to="/my">
         {{ $t('notFound.myLists') }}
       </Action>
       <ClientOnly v-else>
