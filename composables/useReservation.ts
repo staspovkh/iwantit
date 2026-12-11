@@ -1,7 +1,7 @@
 import type { WishlistItem } from '~/types/entities'
 
 export function useReservation() {
-  const { user, guestId } = useUser()
+  const { user, guestId, clearGuestId } = useUser()
   const { t } = useI18n()
   const toast = useToast()
   const reservations = useCookie<string[]>('reservations', {
@@ -13,7 +13,6 @@ export function useReservation() {
   const addReservation = async (
     id: string,
     data: {
-      reserve: string
       reserve_message?: string
     },
   ) => {
@@ -79,29 +78,54 @@ export function useReservation() {
     reservations.value = []
   }
 
-  const get = async (reservedBy: string) => {
+  // The database knows whose reservations are whose: the user id for the
+  // signed-in, the guestId cookie for guests
+  const sync = async () => {
     try {
-      const { payload } = await $fetch(`/api/wishlist/item/all`, {
+      const { ok, payload } = await $fetch(`/api/reservation/mine`, {
         method: 'POST',
-        body: {
-          reservedBy,
-        },
       })
-      if (payload) {
-        reservations.value = payload.map((item) => item.id)
+      if (ok) {
+        reservations.value = payload
       }
     } catch {
-      // Handle error if needed
+      // Keep the list from the cookie
     }
   }
 
-  watch(user, () => {
-    if (user.value) {
-      get(user.value.id)
-    } else if (guestId.value) {
-      get(guestId.value)
+  // A guest who signs in keeps their reservations: they move to the account
+  const claimThenSync = async () => {
+    const token = guestId.value
+    if (user.value && token) {
+      try {
+        const { ok } = await $fetch(`/api/reservation/claim`, {
+          method: 'POST',
+          body: { token },
+        })
+        if (ok) {
+          clearGuestId()
+        }
+      } catch {
+        // The reservations stay with the guest id
+      }
     }
-  })
+    await sync()
+  }
+
+  // Many components use this composable: sync once per visitor, in the
+  // browser, on the first use and whenever they sign in or out
+  const syncedFor = useState<string | undefined>('reservationsSyncedFor')
+  watch(
+    [user, guestId],
+    () => {
+      const who = user.value?.id ?? guestId.value
+      if (import.meta.client && who && syncedFor.value !== who) {
+        syncedFor.value = who
+        claimThenSync()
+      }
+    },
+    { immediate: true },
+  )
 
   return {
     loading: computed(() => loading.value),

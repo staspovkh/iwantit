@@ -146,6 +146,27 @@ const updateModelFromUrl = async (url: string, html?: string) => {
   itemLoading.value = false
 }
 
+// Paste from the clipboard in one tap (on a phone: «Копіювати» in the shop,
+// then this button), shown while the link field is empty
+const canPaste = ref(false)
+onMounted(() => {
+  canPaste.value = typeof navigator.clipboard?.readText === 'function'
+})
+const pasteLink = async () => {
+  try {
+    const text = await navigator.clipboard.readText()
+    const url = text.match(/https?:\/\/[^\s<>"'«»]+/i)?.[0]
+    if (url) {
+      model.link = url
+      updateModelFromUrl(url)
+    } else {
+      parseError.value = true
+    }
+  } catch {
+    // Permission denied: the field still takes a normal paste
+  }
+}
+
 // Fill the form right after a link is pasted (a jump of many characters at
 // once), so the parse button is only needed to retry
 watch(
@@ -258,6 +279,17 @@ if (import.meta.client) {
         >
           <template #link-action>
             <button
+              v-if="canPaste && !model.link"
+              type="button"
+              class="btn-sun btn-sm shrink-0 h-8 !min-h-8 -my-1 -mr-2 !px-3 !py-0 whitespace-nowrap"
+              :disabled="locked"
+              @click="pasteLink()"
+            >
+              <Icon name="ic:outline-content-paste" size="18" />
+              {{ $t('forms.link.paste') }}
+            </button>
+            <button
+              v-else
               type="button"
               class="btn-sun btn-sm shrink-0 h-8 !min-h-8 -my-1 -mr-2 !px-3 !py-0 whitespace-nowrap"
               :disabled="!model.link || locked"

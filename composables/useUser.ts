@@ -10,8 +10,12 @@ export function useUser() {
     expires: new Date(Date.now() + ONE_YEAR),
   })
 
+  // One new id per page load: every component calls useUser, and each would
+  // otherwise make its own
+  const newGuestId = useState('newGuestId', () => crypto.randomUUID())
+
   const login = async (token?: string) => {
-    const supabase = useSupabaseClient()
+    const supabase = await loadSupabase()
     if (token) {
       return supabase.auth.signInWithIdToken({
         provider: 'google',
@@ -26,23 +30,25 @@ export function useUser() {
     })
   }
 
-  const logout = () => {
-    return useSupabaseClient().auth.signOut()
+  const logout = async () => {
+    return (await loadSupabase()).auth.signOut()
   }
 
+  // Signed-in visitors lose the guest id only after useReservation has moved
+  // the guest's reservations to their account (see clearGuestId)
   watch(
     user,
     () => {
-      if (!user.value) {
-        if (!guestId.value) {
-          guestId.value = crypto.randomUUID()
-        }
-      } else {
-        guestId.value = ''
+      if (!user.value && !guestId.value) {
+        guestId.value = newGuestId.value
       }
     },
     { immediate: true },
   )
+
+  const clearGuestId = () => {
+    guestId.value = ''
+  }
 
   return {
     user: computed<User | undefined>(() => {
@@ -57,6 +63,7 @@ export function useUser() {
       return undefined
     }),
     guestId: computed(() => guestId.value),
+    clearGuestId,
     login,
     logout,
   }

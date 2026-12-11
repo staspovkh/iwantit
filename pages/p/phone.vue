@@ -1,17 +1,14 @@
 <script setup lang="ts">
 // How to add wishes from a phone: «Поділитися → iWantIt» on Android (the
-// installed web app's share target) and the iOS shortcut
-// (public/iwantit.shortcut, it opens /my/add?text=…)
+// installed web app's share target); on iPhone copy the link and paste it
+// with the «Вставити» button of the form. (An iOS shortcut was tried and
+// dropped: Safari hands it the page's content, not its address.)
 const { t } = useI18n()
+const localePath = useLocalePath()
 const { canInstall, installed, install } = usePwaInstall()
 
 const androidSteps = ['install', 'share', 'save'] as const
-const iosSteps = ['shortcut', 'share', 'save'] as const
-const manualSteps = ['new', 'encode', 'text', 'open', 'shareSheet'] as const
-const manualUrl = computed(
-  () =>
-    `https://iwantit.com.ua/my/add?text=[${t('phone.ios.manual.variable')}]`,
-)
+const iosSteps = ['copy', 'paste', 'save'] as const
 
 useSeoMeta({
   title: t('phone.title'),
@@ -98,35 +95,22 @@ useSeoMeta({
               <p class="mt-1 text-ink-soft font-medium">
                 {{ $t(`phone.ios.${step}.text`) }}
               </p>
-              <a
-                v-if="step === 'shortcut'"
-                href="/iwantit.shortcut"
-                download="iWantIt.shortcut"
+              <Action
+                v-if="step === 'paste'"
+                :to="localePath('/my/add')"
                 class="btn-primary btn-sm mt-3"
               >
-                <Icon name="ic:outline-file-download" size="20" />
-                {{ $t('phone.ios.shortcutButton') }}
-              </a>
+                <Icon name="ic:outline-content-paste" size="20" />
+                {{ $t('phone.ios.openButton') }}
+              </Action>
             </div>
           </li>
         </ol>
-        <details class="mt-7 pt-5 border-t-2 border-dashed border-ink/25">
-          <summary class="cursor-pointer font-bold">
-            {{ $t('phone.ios.manual.title') }}
-          </summary>
-          <ol
-            class="mt-4 space-y-3 list-decimal pl-5 text-ink-soft font-medium"
-          >
-            <li v-for="step in manualSteps" :key="step">
-              {{ $t(`phone.ios.manual.${step}`) }}
-            </li>
-          </ol>
-          <code
-            class="block mt-4 px-4 py-3 rounded-[14px] bg-bg-deep text-sm font-semibold break-all"
-          >
-            {{ manualUrl }}
-          </code>
-        </details>
+        <p
+          class="mt-7 pt-5 border-t-2 border-dashed border-ink/25 text-ink-soft font-medium"
+        >
+          {{ $t('phone.ios.homeScreen') }}
+        </p>
       </section>
     </div>
 

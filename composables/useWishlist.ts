@@ -146,7 +146,6 @@ export function useWishlist(wishlistIdOrSlug: string) {
   const addItemReservation = async (
     item: WishlistItem,
     data: {
-      reserve: string
       reserve_message?: string
     },
   ) => {

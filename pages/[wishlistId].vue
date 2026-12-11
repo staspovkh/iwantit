@@ -9,7 +9,7 @@ const wishlistId = String(route.params.wishlistId)
 const { t } = useI18n()
 const toast = useToast()
 const { confirm } = useConfirm()
-const { user, guestId } = useUser()
+const { user } = useUser()
 
 // The list is fetched on the server too (with the visitor's cookies): link
 // previews get og:* tags, and the first render already has the right
@@ -368,10 +368,7 @@ const confirmReservation = async (data: { reserve_message?: string }) => {
     return
   }
   reserving.value = true
-  const ok = await addItemReservation(item, {
-    reserve: user.value?.id ?? guestId.value,
-    ...data,
-  })
+  const ok = await addItemReservation(item, data)
   reserving.value = false
   if (ok) {
     itemToReserve.value = undefined

@@ -36,7 +36,6 @@ const compress = async (file: File) => {
 }
 
 export function usePictureUpload() {
-  const supabase = useSupabaseClient()
   const supabaseUrl = useRuntimeConfig().public.supabase.url as string
   const { user } = useUser()
   const uploading = ref(false)
@@ -52,6 +51,7 @@ export function usePictureUpload() {
     try {
       const { blob, ext } = await compress(file)
       const path = `${user.value.id}/${crypto.randomUUID()}.${ext}`
+      const supabase = await loadSupabase()
       const { error } = await supabase.storage
         .from(PICTURE_BUCKET)
         .upload(path, blob, {
@@ -74,6 +74,7 @@ export function usePictureUpload() {
       .map((url) => storedPicturePath(supabaseUrl, url))
       .filter((path): path is string => Boolean(path))
     if (paths.length) {
+      const supabase = await loadSupabase()
       await supabase.storage.from(PICTURE_BUCKET).remove(paths)
     }
   }

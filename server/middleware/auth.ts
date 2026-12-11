@@ -5,6 +5,7 @@ const allowedRequests = [
   '/api/wishlist/public',
   '/api/reservation/add',
   '/api/reservation/remove',
+  '/api/reservation/mine',
   '/api/profile/public',
   '/api/members/invite-info',
 ]

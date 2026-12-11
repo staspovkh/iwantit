@@ -7,6 +7,18 @@ export default defineNuxtConfig({
   devServer: {
     port: 3005,
   },
+  hooks: {
+    // The module's client plugin loads Supabase on every page; our own
+    // plugins/supabase.client.ts loads it only when it is needed
+    'app:resolve'(app) {
+      app.plugins = app.plugins.filter(
+        (plugin) =>
+          !plugin.src
+            .replace(/\\/g, '/')
+            .includes('@nuxtjs/supabase/dist/runtime/plugins/supabase.client'),
+      )
+    },
+  },
   vite: {
     plugins: [tailwindcss()],
   },
