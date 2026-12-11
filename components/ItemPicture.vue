@@ -69,9 +69,14 @@ const onFailed = () => {
     failed.value = true
   }
 }
-// Only web addresses can be resized, not a file just picked on the device
-const resize = computed(
-  () => !useOwn.value && /^https?:\/\//i.test(photo.value ?? ''),
+// Only web addresses can be resized, not a file just picked on the device.
+// Our own 800px copy is resized too: tiles need far less, and the result
+// keeps its year-long cache
+const resize = computed(() => /^https?:\/\//i.test(photo.value ?? ''))
+// A cut-out in the wish details has no full-size original over it: show
+// our copy at its full size there
+const resizeWidth = computed(() =>
+  props.original && cutOut.value && useOwn.value ? 800 : (props.width ?? 480),
 )
 // Plain http would be blocked on our https page
 const originalSrc = computed(() =>
@@ -102,10 +107,12 @@ onMounted(() => {
     :fit="whole || cutOut ? 'contain' : 'cover'"
     :src="photo"
     :provider="resize ? 'cloudflare' : undefined"
-    :width="resize ? (width ?? 480) : undefined"
+    :width="resize ? resizeWidth : undefined"
     :quality="resize ? 80 : undefined"
     :format="resize ? 'auto' : undefined"
-    :modifiers="resize && cutOut ? { segment: 'foreground' } : undefined"
+    :modifiers="
+      resize && cutOut && !useOwn ? { segment: 'foreground' } : undefined
+    "
     densities="x1"
     alt=""
     :loading="eager || preload ? 'eager' : 'lazy'"
