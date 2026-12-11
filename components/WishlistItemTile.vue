@@ -13,7 +13,9 @@ const props = defineProps<{
   item: WishlistItem
   // The viewer owns the list: owner actions instead of reserve buttons
   actions?: boolean
+  // First row: the first two pictures are fetched first, the row eagerly
   preload?: boolean
+  eager?: boolean
   preview?: boolean
   // Position in the grid: picks the picture's background colour
   index?: number
@@ -89,6 +91,8 @@ const menuItems = computed<ActionMenuItem[]>(() =>
           :seed="item.id"
           :dimmed="dimmed"
           :preload="preload"
+          :eager="eager"
+          :width="360"
         />
       </button>
       <span

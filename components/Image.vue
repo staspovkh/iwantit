@@ -13,6 +13,11 @@ const props = withDefaults(
     fetchpriority?: 'high' | 'low' | 'auto'
     wrapperTag?: string
     fit?: 'cover' | 'contain'
+    // A @nuxt/image provider for the photo only (the fallback icon is a
+    // local file), with its quality and pixel densities
+    provider?: 'cloudflare'
+    quality?: number
+    densities?: string
   }>(),
   {
     alt: '',
@@ -56,6 +61,9 @@ onMounted(() => {
         fit === 'contain' ? 'object-contain' : 'object-cover',
       ]"
       :src="errorLoading ? noImage : src || noImage"
+      :provider="errorLoading || !src ? undefined : provider"
+      :quality="quality"
+      :densities="densities"
       :sizes="sizes"
       :format="format"
       :alt="alt ?? ''"

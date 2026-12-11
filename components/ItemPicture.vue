@@ -4,9 +4,11 @@ import { pickNoImageIcon } from '~/utils/noImage'
 
 // A wish's picture inside its coloured frame (the parent gives the colour,
 // border, rounding and overflow-hidden):
-// - an ordinary photo covers the whole frame;
-// - a cut-out product (transparent background) stands on the frame colour;
+// - a photo covers the whole frame (or fits inside it, «whole»);
 // - no photo, or one that failed to load: a line icon on the colour.
+// Shop photos come through Cloudflare Image Transformations on our domain,
+// resized to «width» and converted to AVIF/WebP, instead of a full-size
+// file from each shop's own server.
 const props = defineProps<{
   src?: string | null
   // Name and id choose the icon: by keywords, otherwise by a stable hash
@@ -14,13 +16,19 @@ const props = defineProps<{
   seed?: string | null
   // Taken or done: greyed out
   dimmed?: boolean
-  // Room around a cut-out product
-  padClass?: unknown
   // Size of the icon
   iconClass?: unknown
   preload?: boolean
+  // Above the fold: load at once instead of lazily
+  eager?: boolean
+  // Largest CSS width the picture is shown at, for resizing
+  width?: number
   // Never crop: the whole picture stays visible (wish details)
   whole?: boolean
+  // Wish details: the shop's own full-size photo fades in over the resized
+  // one (the tile's, usually already cached), and if the shop's file
+  // doesn't load the resized one simply stays
+  original?: boolean
 }>()
 
 const failed = ref(false)
@@ -31,7 +39,18 @@ watch(
   },
 )
 const photo = computed(() => (props.src && !failed.value ? props.src : null))
-const cutOut = usePictureAlpha(() => photo.value)
+// Only web addresses can be resized, not a file just picked on the device
+const remote = computed(() => /^https?:\/\//i.test(photo.value ?? ''))
+// Plain http would be blocked on our https page
+const originalSrc = computed(() =>
+  props.original && remote.value
+    ? photo.value!.replace(/^http:/i, 'https:')
+    : null,
+)
+const originalLoaded = ref(false)
+watch(originalSrc, () => {
+  originalLoaded.value = false
+})
 // The icon's lines are a symbol in the page's sprite (utils/iconSprite)
 const iconId = computed(
   () => `noimage-${pickNoImageIcon(props.name, props.seed)}`,
@@ -45,15 +64,33 @@ onMounted(() => {
     v-if="photo"
     :class="[
       'w-full h-full',
-      cutOut && (padClass ?? 'p-[8%]'),
-      { 'opacity-60 grayscale': dimmed },
+      { relative: originalSrc, 'opacity-60 grayscale': dimmed },
     ]"
-    :fit="cutOut || whole ? 'contain' : 'cover'"
+    :fit="whole ? 'contain' : 'cover'"
     :src="photo"
+    :provider="remote ? 'cloudflare' : undefined"
+    :width="remote ? (width ?? 480) : undefined"
+    :quality="remote ? 80 : undefined"
+    :format="remote ? 'auto' : undefined"
+    densities="x1"
     alt=""
-    :preload="preload"
+    :loading="eager || preload ? 'eager' : 'lazy'"
+    :fetchpriority="preload ? 'high' : undefined"
     @failed="failed = true"
-  />
+  >
+    <img
+      v-if="originalSrc"
+      :src="originalSrc"
+      alt=""
+      decoding="async"
+      :class="[
+        'absolute inset-0 block w-full h-full transition-opacity duration-300',
+        whole ? 'object-contain' : 'object-cover',
+        originalLoaded ? 'opacity-100' : 'opacity-0',
+      ]"
+      @load="originalLoaded = true"
+    />
+  </Image>
   <span
     v-else
     :class="[

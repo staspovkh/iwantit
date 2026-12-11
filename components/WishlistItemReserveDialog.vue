@@ -48,7 +48,7 @@ const submit = () => {
             :src="item.picture?.[0]"
             :name="item.name"
             :seed="item.id"
-            pad-class="p-1"
+            :width="160"
             icon-class="w-9 h-9"
           />
         </span>

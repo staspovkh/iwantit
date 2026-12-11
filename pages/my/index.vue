@@ -285,7 +285,7 @@ definePageMeta({
                   :src="wishlist.item[cell - 1]!.picture?.[0]"
                   :name="wishlist.item[cell - 1]!.name"
                   :seed="wishlist.item[cell - 1]!.id"
-                  pad-class="p-1"
+                  :width="160"
                   icon-class="w-3/5 h-auto"
                 />
               </span>

@@ -185,15 +185,31 @@ const getDescription = (html: HTMLElement, data?: MetaRecord) => {
 
   return undefined
 }
-const getImage = (html: HTMLElement, data?: MetaRecord) => {
-  return toText(
-    getMetaContent(html, 'og:image') ??
-      getMetaContent(html, 'twitter:image') ??
-      getMetaContent(html, 'image') ??
-      data?.image ??
-      data?.thumbnailUrl ??
-      getItemProp(html, 'image'),
+// The first real product photo, as a full https address. Some shops put
+// their logo in og:image for every page (25union: /image/og-logo.jpg): a
+// picture named «logo» is skipped for the next source. Microdata images are
+// often <link itemprop="image" href>
+const getImage = (html: HTMLElement, pageUrl: string, data?: MetaRecord) => {
+  const itemImage = html.querySelector(
+    '[itemtype$="schema.org/Product"] [itemprop="image"]',
   )
+  const candidates = [
+    getMetaContent(html, 'og:image'),
+    getMetaContent(html, 'twitter:image'),
+    getMetaContent(html, 'image'),
+    data?.image,
+    data?.thumbnailUrl,
+    itemImage?.getAttribute('content') ??
+      itemImage?.getAttribute('href') ??
+      itemImage?.getAttribute('src'),
+  ]
+  for (const candidate of candidates) {
+    const image = absoluteImage(toText(candidate), pageUrl)
+    if (image && !/logo/i.test(new URL(image).pathname)) {
+      return image
+    }
+  }
+  return undefined
 }
 const getPrice = (html: HTMLElement, data?: MetaRecord) => {
   const price =
@@ -230,6 +246,24 @@ const getBrand = (html: HTMLElement, data?: MetaRecord) => {
   )
 }
 
+// Shops sometimes give a path ("/image/og.jpg" or "//cdn…") or plain http:
+// make it a full https address, or the browser looks for it on our site or
+// blocks it as mixed content
+const absoluteImage = (image: string | undefined, pageUrl: string) => {
+  if (!image) {
+    return undefined
+  }
+  try {
+    const absolute = new URL(image, pageUrl)
+    if (absolute.protocol === 'http:') {
+      absolute.protocol = 'https:'
+    }
+    return absolute.protocol === 'https:' ? absolute.toString() : undefined
+  } catch {
+    return undefined
+  }
+}
+
 const parsePageHTML = (result: string, url: string) => {
   const html = parse(result, {
     parseNoneClosedTags: true,
@@ -241,7 +275,7 @@ const parsePageHTML = (result: string, url: string) => {
     url,
   )
 
-  const image = getImage(html, data)
+  const image = getImage(html, url, data)
 
   return payloadSchema.parse({
     name: getName(html, url, data),

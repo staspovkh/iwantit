@@ -46,6 +46,8 @@ const taken = computed(
               :seed="item.id"
               :dimmed="Boolean(taken || item.completed)"
               whole
+              :width="360"
+              original
               icon-class="w-1/2 max-w-[120px] h-auto"
             />
           </div>

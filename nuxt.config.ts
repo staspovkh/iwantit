@@ -70,6 +70,15 @@ export default defineNuxtConfig({
     key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRiendpaHpvY21yeXJueGF6cW5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI2NDc0NjIsImV4cCI6MjA3ODIyMzQ2Mn0.kumV9gC6DGmRMEeABDINHEkR4KjsWk8jhjChNxmINjs',
     redirect: false,
   },
+  // Wish photos are resized by Cloudflare Image Transformations on our zone
+  // (components/ItemPicture). The zone allows any origin as a source; the
+  // free plan has 5,000 unique transformations a month, past that new ones
+  // fail and the picture falls back to its icon
+  image: {
+    cloudflare: {
+      baseURL: 'https://iwantit.com.ua',
+    },
+  },
   // Google fonts downloaded at build time and served from our domain: no
   // render-blocking third-party CSS, and metric-matched fallbacks, so the
   // swap doesn't shift the layout. The two main families are preloaded so

@@ -718,7 +718,7 @@ definePageMeta({
             :src="item.picture?.[0]"
             :name="item.name"
             :seed="item.id"
-            pad-class="p-2 pb-8"
+            :width="240"
             icon-class="w-1/2 max-w-[56px] h-auto -mt-4"
           />
           <span
@@ -745,7 +745,8 @@ definePageMeta({
           :item="item"
           :index="index"
           :actions="canEdit"
-          :preload="!index"
+          :preload="index < 2"
+          :eager="index < 4"
           @details="openDetails(item)"
           @edit="openItemEdit(item)"
           @remove="confirmRemoveItem(item)"
