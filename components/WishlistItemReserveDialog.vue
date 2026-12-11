@@ -45,9 +45,11 @@ const submit = () => {
           ]"
         >
           <ItemPicture
-            :src="item.picture?.[0]"
+            :picture="item.picture"
+            :remove-background="item.picture_remove_background"
             :name="item.name"
             :seed="item.id"
+            pad-class="p-1"
             :width="160"
             icon-class="w-9 h-9"
           />

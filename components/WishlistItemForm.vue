@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { WishlistItem } from '~/types/entities'
+import { pictureSource } from '~/utils/pictures'
 
 // Field order is the form order: the essentials first, the rest under
 // "More details" (see `moreFields`)
@@ -10,6 +11,7 @@ const defaultModel = {
   currency: 'UAH',
   level: '0',
   picture: '',
+  picture_remove_background: false,
   description: '',
   brand: '',
   tag: [],
@@ -19,7 +21,8 @@ const moreFields = ['brand', 'description', 'tag']
 const item2Form = (item?: Partial<WishlistItem>) => {
   const result = entityToForm<Omit<WishlistItem, 'id'>>(item)
   if (item?.picture) {
-    result.picture = item.picture[0] || ''
+    // The form edits the source; our own copy is made from it on save
+    result.picture = pictureSource(item.picture) || ''
   }
   if (typeof result.currency === 'string') {
     result.currency = result.currency.toUpperCase() || 'UAH'
@@ -190,6 +193,7 @@ const previewItem = computed<WishlistItem>(() => ({
   name: model.name,
   description: model.description,
   picture: model.picture ? [model.picture] : [],
+  picture_remove_background: Boolean(model.picture_remove_background),
   price: model.price
     ? Number(String(model.price).replace(',', '.'))
     : undefined,
@@ -205,6 +209,7 @@ const submitForm = (data: typeof defaultModel) => {
   const formData = {
     ...data,
     picture: data.picture ? [data.picture] : undefined,
+    picture_remove_background: Boolean(data.picture_remove_background),
     price: data.price
       ? Number(String(data.price).replace(',', '.'))
       : undefined,

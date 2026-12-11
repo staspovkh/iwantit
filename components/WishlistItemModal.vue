@@ -41,7 +41,8 @@ const taken = computed(
         >
           <div class="absolute inset-0 overflow-hidden rounded-[20px]">
             <ItemPicture
-              :src="item.picture?.[0]"
+              :picture="item.picture"
+              :remove-background="item.picture_remove_background"
               :name="item.name"
               :seed="item.id"
               :dimmed="Boolean(taken || item.completed)"

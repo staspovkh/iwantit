@@ -20,6 +20,8 @@ const itemSchema = z.object({
   name: z.string().nullish(),
   description: z.string().nullish(),
   picture: z.array(z.string()).nullish(),
+  // Cut the product out of its photo (off by default)
+  picture_remove_background: z.boolean().nullish(),
   price: z.number().nullish(),
   currency: z.string().nullish(),
   link: z.string().nullish(),

@@ -1,16 +1,22 @@
 <script setup lang="ts">
 import { ensureIconSymbol } from '~/utils/iconSprite'
 import { pickNoImageIcon } from '~/utils/noImage'
+import { isOwnPicture, pictureSource } from '~/utils/pictures'
 
 // A wish's picture inside its coloured frame (the parent gives the colour,
 // border, rounding and overflow-hidden):
-// - a photo covers the whole frame (or fits inside it, «whole»);
+// - a cut-out product (background removed on request) stands on the colour;
+// - a photo that keeps its background covers the frame (or fits, «whole»);
 // - no photo, or one that failed to load: a line icon on the colour.
-// Shop photos come through Cloudflare Image Transformations on our domain,
-// resized to «width» and converted to AVIF/WebP, instead of a full-size
-// file from each shop's own server.
+// Saved wishes have our own 800px WebP first in «picture» (utils/pictures,
+// server/utils/itemPicture.ts). Until it exists (the form preview, older
+// wishes) the source comes through Cloudflare Image Transformations,
+// resized to «width», with the background cut the same way.
 const props = defineProps<{
-  src?: string | null
+  // The item's picture list: [ours, source] or [source]
+  picture?: Array<string | null> | null
+  // The owner asked to cut the product out of its photo
+  removeBackground?: boolean | null
   // Name and id choose the icon: by keywords, otherwise by a stable hash
   name?: string | null
   seed?: string | null
@@ -25,26 +31,52 @@ const props = defineProps<{
   width?: number
   // Never crop: the whole picture stays visible (wish details)
   whole?: boolean
-  // Wish details: the shop's own full-size photo fades in over the resized
-  // one (the tile's, usually already cached), and if the shop's file
+  // Wish details: a photo with its background gets the shop's full-size
+  // file faded in over the resized one (usually already cached); if that
   // doesn't load the resized one simply stays
   original?: boolean
+  // Room around a cut-out product
+  padClass?: unknown
 }>()
 
+const own = computed(() =>
+  isOwnPicture(props.picture?.[0]) ? props.picture![0]! : null,
+)
+const source = computed(() => pictureSource(props.picture) ?? null)
+const cutOut = computed(() => Boolean(props.removeBackground))
+
+// Our copy first; if it doesn't load, the source; then the icon
+const failedOwn = ref(false)
 const failed = ref(false)
 watch(
-  () => props.src,
+  () => props.picture?.join(' '),
   () => {
+    failedOwn.value = false
     failed.value = false
   },
 )
-const photo = computed(() => (props.src && !failed.value ? props.src : null))
+const useOwn = computed(() => Boolean(own.value && !failedOwn.value))
+const photo = computed(() => {
+  if (useOwn.value) {
+    return own.value
+  }
+  return source.value && !failed.value ? source.value : null
+})
+const onFailed = () => {
+  if (useOwn.value) {
+    failedOwn.value = true
+  } else {
+    failed.value = true
+  }
+}
 // Only web addresses can be resized, not a file just picked on the device
-const remote = computed(() => /^https?:\/\//i.test(photo.value ?? ''))
+const resize = computed(
+  () => !useOwn.value && /^https?:\/\//i.test(photo.value ?? ''),
+)
 // Plain http would be blocked on our https page
 const originalSrc = computed(() =>
-  props.original && remote.value
-    ? photo.value!.replace(/^http:/i, 'https:')
+  props.original && !cutOut.value && source.value?.match(/^https?:\/\//i)
+    ? source.value.replace(/^http:/i, 'https:')
     : null,
 )
 const originalLoaded = ref(false)
@@ -64,19 +96,21 @@ onMounted(() => {
     v-if="photo"
     :class="[
       'w-full h-full',
+      cutOut && (padClass ?? 'p-[8%]'),
       { relative: originalSrc, 'opacity-60 grayscale': dimmed },
     ]"
-    :fit="whole ? 'contain' : 'cover'"
+    :fit="whole || cutOut ? 'contain' : 'cover'"
     :src="photo"
-    :provider="remote ? 'cloudflare' : undefined"
-    :width="remote ? (width ?? 480) : undefined"
-    :quality="remote ? 80 : undefined"
-    :format="remote ? 'auto' : undefined"
+    :provider="resize ? 'cloudflare' : undefined"
+    :width="resize ? (width ?? 480) : undefined"
+    :quality="resize ? 80 : undefined"
+    :format="resize ? 'auto' : undefined"
+    :modifiers="resize && cutOut ? { segment: 'foreground' } : undefined"
     densities="x1"
     alt=""
     :loading="eager || preload ? 'eager' : 'lazy'"
     :fetchpriority="preload ? 'high' : undefined"
-    @failed="failed = true"
+    @failed="onFailed"
   >
     <img
       v-if="originalSrc"

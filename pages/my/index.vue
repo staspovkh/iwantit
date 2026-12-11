@@ -282,9 +282,13 @@ definePageMeta({
               >
                 <ItemPicture
                   v-if="wishlist.item?.[cell - 1]"
-                  :src="wishlist.item[cell - 1]!.picture?.[0]"
+                  :picture="wishlist.item[cell - 1]!.picture"
+                  :remove-background="
+                    wishlist.item[cell - 1]!.picture_remove_background
+                  "
                   :name="wishlist.item[cell - 1]!.name"
                   :seed="wishlist.item[cell - 1]!.id"
+                  pad-class="p-1"
                   :width="160"
                   icon-class="w-3/5 h-auto"
                 />

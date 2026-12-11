@@ -185,6 +185,24 @@ const getDescription = (html: HTMLElement, data?: MetaRecord) => {
 
   return undefined
 }
+// Shops sometimes give a path ("/image/og.jpg" or "//cdn…") or plain http:
+// make it a full https address, or the browser looks for it on our site or
+// blocks it as mixed content
+const absoluteImage = (image: string | undefined, pageUrl: string) => {
+  if (!image) {
+    return undefined
+  }
+  try {
+    const absolute = new URL(image, pageUrl)
+    if (absolute.protocol === 'http:') {
+      absolute.protocol = 'https:'
+    }
+    return absolute.protocol === 'https:' ? absolute.toString() : undefined
+  } catch {
+    return undefined
+  }
+}
+
 // The first real product photo, as a full https address. Some shops put
 // their logo in og:image for every page (25union: /image/og-logo.jpg): a
 // picture named «logo» is skipped for the next source. Microdata images are
@@ -244,24 +262,6 @@ const getBrand = (html: HTMLElement, data?: MetaRecord) => {
       getMetaContent(html, 'brand') ??
       getItemProp(html, 'brand'),
   )
-}
-
-// Shops sometimes give a path ("/image/og.jpg" or "//cdn…") or plain http:
-// make it a full https address, or the browser looks for it on our site or
-// blocks it as mixed content
-const absoluteImage = (image: string | undefined, pageUrl: string) => {
-  if (!image) {
-    return undefined
-  }
-  try {
-    const absolute = new URL(image, pageUrl)
-    if (absolute.protocol === 'http:') {
-      absolute.protocol = 'https:'
-    }
-    return absolute.protocol === 'https:' ? absolute.toString() : undefined
-  } catch {
-    return undefined
-  }
 }
 
 const parsePageHTML = (result: string, url: string) => {

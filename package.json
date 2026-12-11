@@ -28,6 +28,7 @@
     "@tailwindcss/vite": "^4.1.17",
     "@unhead/vue": "^2.0.19",
     "@vueform/multiselect": "^2.6.11",
+    "aws4fetch": "^1.0.20",
     "eslint": "^9.39.1",
     "node-html-parser": "^7.0.1",
     "nuxt": "^4.2.1",

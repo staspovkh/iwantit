@@ -18,6 +18,8 @@ const props = withDefaults(
     provider?: 'cloudflare'
     quality?: number
     densities?: string
+    // Extra provider options (Cloudflare: segment=foreground)
+    modifiers?: Record<string, string>
   }>(),
   {
     alt: '',
@@ -64,6 +66,7 @@ onMounted(() => {
       :provider="errorLoading || !src ? undefined : provider"
       :quality="quality"
       :densities="densities"
+      :modifiers="errorLoading || !src ? undefined : modifiers"
       :sizes="sizes"
       :format="format"
       :alt="alt ?? ''"

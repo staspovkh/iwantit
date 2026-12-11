@@ -26,6 +26,14 @@ export const fields: Record<string, Input> = {
     placeholder: 'forms.picture.placeholder',
     inputmode: 'url',
   },
+  // Cut the product out of its photo (server/utils/itemPicture.ts)
+  picture_remove_background: {
+    type: 'checkbox',
+    label: 'forms.pictureRemoveBackground.label',
+    caption: 'forms.pictureRemoveBackground.caption',
+    value: false,
+    fancy: true,
+  },
   price: {
     type: 'text',
     label: 'forms.price',

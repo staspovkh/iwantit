@@ -715,9 +715,11 @@ definePageMeta({
           ]"
         >
           <ItemPicture
-            :src="item.picture?.[0]"
+            :picture="item.picture"
+            :remove-background="item.picture_remove_background"
             :name="item.name"
             :seed="item.id"
+            pad-class="p-2 pb-8"
             :width="240"
             icon-class="w-1/2 max-w-[56px] h-auto -mt-4"
           />

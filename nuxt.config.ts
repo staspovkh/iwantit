@@ -48,6 +48,14 @@ export default defineNuxtConfig({
     // Set via NUXT_CLOUDFLARE_ACCOUNT_ID / NUXT_CLOUDFLARE_API_TOKEN.
     cloudflareAccountId: '',
     cloudflareApiToken: '',
+    // Cloudflare R2 (S3 API) for our own wish photos, bucket served at
+    // img.iwantit.com.ua (server/utils/itemPicture.ts). Set via
+    // NUXT_R2_ACCOUNT_ID / NUXT_R2_ACCESS_KEY_ID / NUXT_R2_SECRET_ACCESS_KEY;
+    // without them pictures stay as the shop's own addresses
+    r2AccountId: '',
+    r2AccessKeyId: '',
+    r2SecretAccessKey: '',
+    r2Bucket: 'iwantit-pictures',
     public: {
       // Google One Tap (composables/useGoogleOneTap.ts)
       googleClientId:

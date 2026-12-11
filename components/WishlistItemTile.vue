@@ -86,7 +86,8 @@ const menuItems = computed<ActionMenuItem[]>(() =>
         @click="$emit('details')"
       >
         <ItemPicture
-          :src="item.picture?.[0]"
+          :picture="item.picture"
+          :remove-background="item.picture_remove_background"
           :name="item.name"
           :seed="item.id"
           :dimmed="dimmed"

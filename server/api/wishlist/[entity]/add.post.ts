@@ -1,6 +1,7 @@
 import { isReservedSlug } from '~/utils/slug'
 import { addEntity } from '~/server/utils/entity'
 import { getItemPictures, removeStoredPictures } from '~/server/utils/pictures'
+import { prepareItemPicture } from '~/server/utils/itemPicture'
 
 const skipUserCheck = (type?: string, body?: Record<string, unknown>) => {
   if (type === 'item') {
@@ -38,6 +39,14 @@ export default defineEventHandler(async (event) => {
   const entity = event.context.params?.entity
   if (entity === 'wishlist' && isReservedSlug(body.slug)) {
     return { ok: false, error: 'reserved_slug' }
+  }
+  // Our own square copy of the photo (server/utils/itemPicture.ts)
+  if (entity === 'item' && Array.isArray(body.picture)) {
+    body.picture = await prepareItemPicture(
+      event,
+      body.picture,
+      body.picture_remove_background,
+    )
   }
   // An owner's edit that changes the picture: remember the old one to delete
   const oldPictures =
