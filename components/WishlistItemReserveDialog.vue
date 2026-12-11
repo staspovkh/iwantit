@@ -85,14 +85,16 @@ const submit = () => {
       <p v-if="!user" class="text-sm text-ink-muted">
         {{ $t('reserve.guestNote') }}
       </p>
-      <Action button type="submit" :disabled="loading">
-        <Icon
-          v-if="loading"
-          name="ic:baseline-autorenew"
-          class="animate-spin"
-        />
-        {{ $t('reserve.confirm') }}
-      </Action>
+      <ModalFooter>
+        <Action button type="submit" class="w-full" :disabled="loading">
+          <Icon
+            v-if="loading"
+            name="ic:baseline-autorenew"
+            class="animate-spin"
+          />
+          {{ $t('reserve.confirm') }}
+        </Action>
+      </ModalFooter>
     </form>
   </Modal>
 </template>

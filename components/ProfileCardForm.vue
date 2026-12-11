@@ -303,12 +303,7 @@ const headingClass = 'mb-4 font-display font-bold text-xl'
       <FormField v-bind="toggle('show_dislikes', 'profile.showSection')" />
     </section>
 
-    <div
-      :class="[
-        'sticky bottom-0 z-10 -mx-5 md:-mx-8 -mb-5 md:-mb-4',
-        'px-5 md:px-8 py-3.5 md:py-3 bg-paper border-t-2 border-ink/10',
-      ]"
-    >
+    <ModalFooter>
       <Action
         button
         type="submit"
@@ -322,6 +317,6 @@ const headingClass = 'mb-4 font-display font-bold text-xl'
         />
         {{ $t('global.save') }}
       </Action>
-    </div>
+    </ModalFooter>
   </form>
 </template>

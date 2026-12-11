@@ -98,7 +98,9 @@ useSeoMeta({
               <Action
                 v-if="step === 'paste'"
                 :to="localePath('/my/add')"
-                class="btn-primary btn-sm mt-3"
+                button
+                small
+                class="mt-3"
               >
                 <Icon name="ic:outline-content-paste" size="20" />
                 {{ $t('phone.ios.openButton') }}

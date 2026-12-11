@@ -83,7 +83,9 @@ export interface Form {
   buttonLabel?: string
   submitting?: boolean
   more?: string[]
-  stickyButton?: boolean
+  // The submit button sits in a sticky modal footer; set this for a form
+  // rendered outside a modal
+  inlineButton?: boolean
   // Fields stay visible but can't be used yet (e.g. while a link is read)
   disabled?: boolean
 }

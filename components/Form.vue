@@ -185,15 +185,8 @@ defineExpose({
         <template #action><slot :name="`${field.name}-action`" /></template>
       </FormField>
     </details>
-    <div
-      v-if="buttonLabel"
-      :class="
-        stickyButton && [
-          'sticky bottom-0 z-10 -mx-5 md:-mx-8 -mb-5 md:-mb-4',
-          'px-5 md:px-8 py-3.5 md:py-3 bg-paper border-t-2 border-ink/10',
-        ]
-      "
-    >
+    <slot />
+    <ModalFooter v-if="buttonLabel" :inline="inlineButton">
       <Action
         button
         type="submit"
@@ -207,7 +200,6 @@ defineExpose({
         />
         {{ $t(buttonLabel) }}
       </Action>
-    </div>
-    <slot />
+    </ModalFooter>
   </form>
 </template>

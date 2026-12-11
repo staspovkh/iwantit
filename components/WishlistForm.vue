@@ -75,8 +75,14 @@ const linkPreview = computed(() => {
       button-label="global.save"
       @submitted="submitForm"
     >
+      <template v-if="linkPreview" #slug-after>
+        <p class="-mt-2 mb-4 text-sm text-ink-muted break-all">
+          {{ $t('forms.slug.preview') }}
+          <span class="font-bold text-ink">{{ linkPreview }}</span>
+        </p>
+      </template>
       <template #profile-after>
-        <p class="-mt-2 mb-4 text-sm text-ink-muted">
+        <p class="-mt-2 text-sm text-ink-muted">
           {{ $t('profile.listOptions.caption') }}
           <NuxtLink to="/my/profiles" class="font-bold text-accent underline">
             {{ $t('profile.listOptions.manage') }}
@@ -84,9 +90,5 @@ const linkPreview = computed(() => {
         </p>
       </template>
     </Form>
-    <p v-if="linkPreview" class="mt-4 text-sm text-ink-muted break-all">
-      {{ $t('forms.slug.preview') }}
-      <span class="font-bold text-ink">{{ linkPreview }}</span>
-    </p>
   </div>
 </template>

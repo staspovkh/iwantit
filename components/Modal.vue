@@ -220,7 +220,7 @@ onBeforeUnmount(() => {
           v-if="title"
           :class="[
             'sticky top-0 z-10 bg-paper border-b-2 border-ink/10',
-            'px-5 md:px-8 pt-5 md:pt-4 pb-3.5 md:pb-3 pr-16 md:pr-8',
+            'px-5 md:px-8 pt-5 md:pt-6 pb-4 md:pb-5 pr-16 md:pr-8',
           ]"
         >
           <div class="md:hidden flex justify-center -mt-2 mb-3">
@@ -233,14 +233,14 @@ onBeforeUnmount(() => {
             {{ $t(title) }}
           </p>
         </div>
-        <div :class="{ 'px-5 md:px-8 py-5 md:py-4': !bare }">
+        <div :class="{ 'px-5 md:px-8 py-5 md:py-6': !bare }">
           <slot />
         </div>
         <div
           v-if="$slots.footer"
           :class="[
             'sticky bottom-0 z-10 bg-paper border-t-2 border-ink/10',
-            'px-5 md:px-8 py-3.5 md:py-3 flex justify-end gap-3',
+            'px-5 md:px-8 py-4 md:py-5 flex justify-end gap-3',
           ]"
         >
           <slot name="footer" />
