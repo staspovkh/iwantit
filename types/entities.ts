@@ -30,6 +30,14 @@ const itemSchema = z.object({
   order: z.number().nullish(),
   reserve: z.string().nullish(),
   reserve_message: z.string().nullish(),
+  // null or 1 = one gift, N = N pieces, 0 = no limit (utils/itemShares.ts)
+  quantity: z.number().nullish(),
+  // Several people chip in for one gift
+  group_gift: z.boolean().nullish(),
+  // Kept by the database: pieces taken (people joined, for a group gift)
+  // and the money promised
+  reserved_quantity: z.number().nullish(),
+  reserved_amount: z.number().nullish(),
   completed: z.boolean().nullish(),
   tag: z.array(z.string()).nullish(),
 })

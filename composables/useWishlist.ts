@@ -14,6 +14,7 @@ export function useWishlist(wishlistIdOrSlug: string) {
   const {
     addReservation,
     removeReservation,
+    refreshItem,
     loading: reservationLoading,
   } = useReservation()
   const wishlist = useState<WishlistExt | null>(
@@ -147,13 +148,28 @@ export function useWishlist(wishlistIdOrSlug: string) {
     item: WishlistItem,
     data: {
       reserve_message?: string
+      quantity?: number
+      amount?: number
     },
+    // No error toast: the caller explains what happened
+    quiet?: boolean,
   ) => {
-    const updatedItem = await addReservation(item.id, data)
+    const updatedItem = await addReservation(item.id, data, quiet)
     if (updatedItem) {
       updateItemEntity(updatedItem)
     }
     return Boolean(updatedItem)
+  }
+
+  // Read the wish again (someone may have reserved it meanwhile) and put
+  // the fresh state on the page; returns it, or nothing when unreachable
+  const refreshReservationItem = async (item: WishlistItem) => {
+    const fresh = await refreshItem(item.id)
+    if (!fresh) {
+      return undefined
+    }
+    updateItemEntity({ ...fresh, id: item.id } as WishlistItem)
+    return { ...item, ...fresh } as WishlistItem
   }
 
   const removeItemReservation = async (item: WishlistItem) => {
@@ -168,8 +184,9 @@ export function useWishlist(wishlistIdOrSlug: string) {
     item: WishlistItem,
     completed?: boolean,
   ) => {
+    // Only the flag: the rest of the row on this page may be stale
     return addItem({
-      ...item,
+      id: item.id,
       completed: Boolean(completed),
     })
   }
@@ -184,6 +201,7 @@ export function useWishlist(wishlistIdOrSlug: string) {
     removeItem,
     addItemReservation,
     removeItemReservation,
+    refreshReservationItem,
     processItemCompletion,
     sortItems,
     selectCategory,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { WishlistItem } from '~/types/entities'
-const { checkReservation } = useReservation()
+const { checkReservation, sharesOf } = useReservation()
 
 defineEmits<{
   close: []
@@ -15,6 +15,8 @@ const props = defineProps<{
   actions?: boolean
   // Position in the grid, for the same picture colour as the tile
   index?: number
+  // The owner keeps the surprise: no counts, no names
+  hideShares?: boolean
 }>()
 
 const reservedByMe = computed(() => checkReservation(props.item.id))
@@ -27,6 +29,30 @@ const kicker = computed(() =>
 )
 const taken = computed(
   () => !props.actions && reservedByOther.value && !props.item.completed,
+)
+
+// Wishes with several gifts (utils/itemShares.ts), as on the tile
+const kind = computed(() => giftKind(props.item))
+const shares = computed(() => takesShares(props.item))
+// One part per guest, as with a one-gift wish: to change it, cancel and
+// reserve again
+const canReserve = computed(() => !props.item.reserve && !reservedByMe.value)
+const reserveLabel = computed(() =>
+  kind.value === 'group' ? 'shares.join' : 'global.reserve',
+)
+const unreserveLabel = computed(() =>
+  kind.value === 'group' ? 'shares.leave' : 'global.unreserve',
+)
+const takenLabel = computed(() =>
+  shares.value
+    ? kind.value === 'group'
+      ? 'shares.fullGroup'
+      : 'shares.fullMany'
+    : 'item.reservedByOther',
+)
+// Who already took a part: names and comments, so guests can agree
+const people = computed(() =>
+  shares.value && !props.hideShares ? sharesOf(props.item.id) : [],
 )
 </script>
 <template>
@@ -112,8 +138,16 @@ const taken = computed(
           v-if="taken"
           class="mt-5 px-4 py-3 bg-bg-deep border-2 border-ink rounded-[14px] font-bold"
         >
-          {{ $t('item.reservedByOther') }}
+          {{ $t(takenLabel) }}
         </p>
+        <WishlistItemShares
+          v-if="shares && !item.completed"
+          :item="item"
+          :progress="!hideShares"
+          large
+          class="mt-5"
+        />
+        <WishlistItemPeople :item="item" :shares="people" class="mt-4" />
         <div class="grid gap-3 mt-auto pt-7 sm:grid-flow-col sm:auto-cols-fr">
           <template v-if="actions">
             <Action button secondary @click="$emit('edit')">
@@ -122,8 +156,8 @@ const taken = computed(
             </Action>
           </template>
           <template v-else-if="!item.completed">
-            <Action v-if="!item.reserve" button @click="$emit('reserve', true)">
-              {{ $t('global.reserve') }}
+            <Action v-if="canReserve" button @click="$emit('reserve', true)">
+              {{ $t(reserveLabel) }}
             </Action>
             <Action
               v-else-if="reservedByMe"
@@ -131,7 +165,7 @@ const taken = computed(
               secondary
               @click="$emit('reserve', false)"
             >
-              {{ $t('global.unreserve') }}
+              {{ $t(unreserveLabel) }}
             </Action>
           </template>
           <Action v-if="item.link" :to="item.link" button secondary>
@@ -140,7 +174,7 @@ const taken = computed(
           </Action>
         </div>
         <p
-          v-if="!actions && !item.completed && !item.reserve"
+          v-if="!actions && !item.completed && canReserve"
           class="mt-3 text-sm text-ink-muted"
         >
           {{ $t('item.reserveNote') }}

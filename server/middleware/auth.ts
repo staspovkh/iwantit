@@ -6,6 +6,8 @@ const allowedRequests = [
   '/api/reservation/add',
   '/api/reservation/remove',
   '/api/reservation/mine',
+  '/api/reservation/shares',
+  '/api/reservation/item',
   '/api/profile/public',
   '/api/members/invite-info',
 ]

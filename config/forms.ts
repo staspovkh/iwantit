@@ -97,6 +97,26 @@ export const fields: Record<string, Input> = {
     ],
     segmented: true,
   },
+  // One gift, several pieces, or a gift people chip in for
+  // (utils/itemShares.ts)
+  gift_kind: {
+    type: 'select',
+    label: 'forms.giftKind.label',
+    options: [
+      { value: 'one', label: 'forms.giftKind.one' },
+      { value: 'many', label: 'forms.giftKind.many' },
+      { value: 'group', label: 'forms.giftKind.group' },
+    ],
+    segmented: true,
+  },
+  quantity: {
+    type: 'text',
+    label: 'forms.quantity.label',
+    caption: 'forms.quantity.caption',
+    inputmode: 'numeric',
+    maxlength: 3,
+    pattern: '[0-9]{1,3}',
+  },
   reserve: {
     type: 'text',
     label: 'forms.reserve.title',

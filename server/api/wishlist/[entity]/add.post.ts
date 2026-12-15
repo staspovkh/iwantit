@@ -12,8 +12,23 @@ const skipUserCheck = (type?: string, body?: Record<string, unknown>) => {
   return false
 }
 
+// Reservations change only through the reservation functions: a wish saved
+// from a page opened earlier must not bring back or wipe one
+const dropReservationFields = (
+  entity: string | undefined,
+  body: Record<string, unknown>,
+) => {
+  if (entity === 'item' && !Array.isArray(body)) {
+    delete body.reserve
+    delete body.reserve_message
+    delete body.reserved_quantity
+    delete body.reserved_amount
+  }
+}
+
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
+  dropReservationFields(event.context.params?.entity, body)
   if (body.tag) {
     body.tag = body.tag?.filter(Boolean)
     if (body.tag?.length) {

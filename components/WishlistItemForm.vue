@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { WishlistItem } from '~/types/entities'
+import type { InputValue } from '~/types'
 import { pictureSource } from '~/utils/pictures'
+import { giftKind } from '~/utils/itemShares'
 
 // Field order is the form order: the essentials first, the rest under
 // "More details" (see `moreFields`)
@@ -12,18 +14,25 @@ const defaultModel = {
   level: '0',
   picture: '',
   picture_remove_background: false,
+  gift_kind: 'one',
+  quantity: '',
   description: '',
   brand: '',
   tag: [],
 }
-const moreFields = ['brand', 'description', 'tag']
+const moreFields = ['gift_kind', 'quantity', 'brand', 'description', 'tag']
 
 const item2Form = (item?: Partial<WishlistItem>) => {
-  const result = entityToForm<Omit<WishlistItem, 'id'>>(item)
+  const result: Record<string, InputValue | undefined> =
+    entityToForm<Omit<WishlistItem, 'id'>>(item)
   if (item?.picture) {
     // The form edits the source; our own copy is made from it on save
     result.picture = pictureSource(item.picture) || ''
   }
+  // quantity 0 (no limit) shows as an empty field
+  result.gift_kind = giftKind(item)
+  result.quantity =
+    item?.quantity && item.quantity > 1 ? String(item.quantity) : ''
   if (typeof result.currency === 'string') {
     result.currency = result.currency.toUpperCase() || 'UAH'
   }
@@ -69,6 +78,11 @@ const fieldsExt = computed(() => {
   const ext: Record<string, Record<string, unknown>> = {
     price: { half: true },
     currency: { half: true },
+    gift_kind: {
+      caption:
+        model.gift_kind === 'group' ? 'forms.giftKind.groupCaption' : undefined,
+    },
+    quantity: { skip: model.gift_kind !== 'many' },
     tag: {
       options: tags.value.map((tag) => ({
         label: tag.name ?? tag.id,
@@ -183,6 +197,20 @@ watch(
   },
 )
 
+// The kind of gift as the database keeps it (utils/itemShares.ts)
+const giftFields = (data: { gift_kind?: string; quantity?: string }) => {
+  const quantity = Number(data.quantity)
+  return {
+    quantity:
+      data.gift_kind === 'many'
+        ? Number.isInteger(quantity) && quantity >= 1
+          ? quantity
+          : 0
+        : null,
+    group_gift: data.gift_kind === 'group',
+  }
+}
+
 const previewItem = computed<WishlistItem>(() => ({
   ...props.item,
   id: props.item?.id ?? 'preview',
@@ -198,12 +226,15 @@ const previewItem = computed<WishlistItem>(() => ({
   link: model.link,
   level: model.level ? Number(model.level) : undefined,
   tag: model.tag,
+  ...giftFields(model),
 }))
 
 const submitForm = (data: typeof defaultModel) => {
   formSubmitted = true
+  const { gift_kind, quantity, ...rest } = data
   const formData = {
-    ...data,
+    ...rest,
+    ...giftFields({ gift_kind, quantity }),
     picture: data.picture ? [data.picture] : undefined,
     picture_remove_background: Boolean(data.picture_remove_background),
     price: data.price
@@ -396,12 +427,8 @@ if (import.meta.client) {
         :form="formId"
         class="max-sm:flex-1"
         :disabled="!formRef?.ready || submitting"
+        :loading="submitting"
       >
-        <Icon
-          v-if="submitting"
-          name="ic:baseline-autorenew"
-          class="animate-spin"
-        />
         {{ $t(item ? 'global.save' : 'item.submitAdd') }}
       </Action>
     </ModalFooter>

@@ -194,6 +194,7 @@ export type Database = {
           created_at: string
           currency: string | null
           description: string | null
+          group_gift: boolean
           id: string
           level: number | null
           link: string | null
@@ -202,8 +203,11 @@ export type Database = {
           picture: Json[] | null
           picture_remove_background: boolean
           price: number | null
+          quantity: number | null
           reserve: string | null
           reserve_message: string | null
+          reserved_amount: number | null
+          reserved_quantity: number
           tag: string[] | null
           user: string
           wishlist: string
@@ -215,6 +219,7 @@ export type Database = {
           created_at?: string
           currency?: string | null
           description?: string | null
+          group_gift?: boolean
           id?: string
           level?: number | null
           link?: string | null
@@ -223,8 +228,11 @@ export type Database = {
           picture?: Json[] | null
           picture_remove_background?: boolean
           price?: number | null
+          quantity?: number | null
           reserve?: string | null
           reserve_message?: string | null
+          reserved_amount?: number | null
+          reserved_quantity?: number
           tag?: string[] | null
           user?: string
           wishlist?: string
@@ -235,6 +243,7 @@ export type Database = {
           created_at?: string
           currency?: string | null
           description?: string | null
+          group_gift?: boolean
           id?: string
           level?: number | null
           link?: string | null
@@ -243,8 +252,11 @@ export type Database = {
           picture?: Json[] | null
           picture_remove_background?: boolean
           price?: number | null
+          quantity?: number | null
           reserve?: string | null
           reserve_message?: string | null
+          reserved_amount?: number | null
+          reserved_quantity?: number
           tag?: string[] | null
           user?: string
           wishlist?: string
@@ -281,6 +293,48 @@ export type Database = {
             foreignKeyName: 'wishlist_item_reservation_key_item_fkey'
             columns: ['item']
             isOneToOne: true
+            referencedRelation: 'wishlist_item'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      wishlist_item_share: {
+        Row: {
+          amount: number | null
+          created_at: string
+          id: string
+          item: string
+          message: string | null
+          quantity: number
+          token_hash: string | null
+          user: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          id?: string
+          item: string
+          message?: string | null
+          quantity?: number
+          token_hash?: string | null
+          user?: string | null
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          id?: string
+          item?: string
+          message?: string | null
+          quantity?: number
+          token_hash?: string | null
+          user?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'wishlist_item_share_item_fkey'
+            columns: ['item']
+            isOneToOne: false
             referencedRelation: 'wishlist_item'
             referencedColumns: ['id']
           },
@@ -378,17 +432,49 @@ export type Database = {
       claim_guest_reservations: { Args: { p_token: string }; Returns: string[] }
       first_name: { Args: { meta: Json }; Returns: string }
       get_wishlist_invite: { Args: { p_token: string }; Returns: Json }
+      item_shares: {
+        Args: { p_token?: string; p_wishlist: string }
+        Returns: {
+          amount: number
+          created_at: string
+          id: string
+          item: string
+          message: string
+          mine: boolean
+          quantity: number
+        }[]
+      }
+      item_takes_shares: {
+        Args: { p_group_gift: boolean; p_quantity: number }
+        Returns: boolean
+      }
       list_profile_card: { Args: { p_wishlist: string }; Returns: Json }
+      my_item_shares: {
+        Args: { p_token?: string }
+        Returns: {
+          amount: number
+          item: string
+          quantity: number
+        }[]
+      }
       my_reserved_items: { Args: { p_token?: string }; Returns: string[] }
+      refresh_item_shares: { Args: { p_item: string }; Returns: undefined }
       reservation_token_hash: { Args: { p_token: string }; Returns: string }
       reserve_wishlist_item: {
-        Args: { p_item: string; p_message?: string; p_token?: string }
+        Args: {
+          p_amount?: number
+          p_item: string
+          p_message?: string
+          p_quantity?: number
+          p_token?: string
+        }
         Returns: {
           brand: string | null
           completed: boolean
           created_at: string
           currency: string | null
           description: string | null
+          group_gift: boolean
           id: string
           level: number | null
           link: string | null
@@ -397,8 +483,11 @@ export type Database = {
           picture: Json[] | null
           picture_remove_background: boolean
           price: number | null
+          quantity: number | null
           reserve: string | null
           reserve_message: string | null
+          reserved_amount: number | null
+          reserved_quantity: number
           tag: string[] | null
           user: string
           wishlist: string
@@ -418,6 +507,7 @@ export type Database = {
           created_at: string
           currency: string | null
           description: string | null
+          group_gift: boolean
           id: string
           level: number | null
           link: string | null
@@ -426,8 +516,11 @@ export type Database = {
           picture: Json[] | null
           picture_remove_background: boolean
           price: number | null
+          quantity: number | null
           reserve: string | null
           reserve_message: string | null
+          reserved_amount: number | null
+          reserved_quantity: number
           tag: string[] | null
           user: string
           wishlist: string

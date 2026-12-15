@@ -41,6 +41,7 @@ const {
   removeItem,
   addItemReservation,
   removeItemReservation,
+  refreshReservationItem,
   processItemCompletion,
   sortItems,
   selectCategory,
@@ -54,6 +55,7 @@ const notFound = ref(false)
 
 // Friends can keep this list under «Збережені»
 const {
+  saved: savedLists,
   isSaved,
   save,
   unsave,
@@ -99,6 +101,20 @@ const onLeft = async () => {
   toast.success(t('members.left'))
   await navigateTo('/my')
 }
+
+// A friend's list kept under «Збережені» leads back there, everything else
+// to «Мої списки». Before the list loads the address is matched by slug or id
+const backLink = computed(() => {
+  const toSaved =
+    !canEdit.value &&
+    (listSaved.value ||
+      savedLists.value.some(
+        (list) => list.id === wishlistId || list.slug === wishlistId,
+      ))
+  return toSaved
+    ? { to: '/my/saved', label: 'nav.saved' }
+    : { to: '/my', label: 'nav.wishlists' }
+})
 
 const canSave = computed(
   () => Boolean(wishlist.value?.public) && !canEdit.value,
@@ -150,12 +166,20 @@ const statusRank = (item: WishlistItem) => {
   return 0
 }
 
+const withoutReservation = (item: WishlistItem): WishlistItem => ({
+  ...item,
+  reserve: null,
+  reserve_message: null,
+  reserved_quantity: 0,
+  reserved_amount: null,
+})
+
 // Free wishes first, then reserved (for guests), received ones last
 const visibleItems = computed(() =>
   (items.value ?? [])
     .map((item) =>
       canEdit.value && !showReservations.value
-        ? { ...item, reserve: null, reserve_message: null }
+        ? withoutReservation(item)
         : item,
     )
     .map((item, index) => ({ item, index }))
@@ -166,6 +190,25 @@ const visibleItems = computed(() =>
 )
 
 const allItems = computed(() => wishlist.value?.item ?? [])
+
+// Who took a part of the wishes with several gifts (names for the details
+// popup); not loaded for an owner keeping the surprise
+const { loadShares } = useReservation()
+const hideShares = computed(() => canEdit.value && !showReservations.value)
+watch(
+  [
+    () => wishlist.value?.id,
+    () => user.value?.id,
+    hideShares,
+    () => allItems.value.some((item) => takesShares(item)),
+  ],
+  ([id, , hide, any]) => {
+    if (import.meta.client) {
+      loadShares(id && !hide && any ? id : undefined)
+    }
+  },
+  { immediate: true },
+)
 const countTagged = (tagId: string) =>
   allItems.value.filter((item) => item.tag?.includes(tagId)).length
 const categoryCounts = computed(() =>
@@ -339,12 +382,37 @@ const toggleCompleted = async (item: WishlistItem, completed: boolean) => {
 // Reservation
 const itemToReserve = ref<WishlistItem | undefined>()
 const reserving = ref(false)
+// The page may be old: the dialog reads the wish again first and says so
+// when it was taken meanwhile (reserveGone) or changed (reserveChanged)
+const reserveChecking = ref(false)
+const reserveGone = ref(false)
+const reserveChanged = ref(false)
+const {
+  checkReservation,
+  sync: syncReservations,
+  reloadShares,
+} = useReservation()
+
+const recheckReserveItem = async (item: WishlistItem) => {
+  const fresh = await refreshReservationItem(item)
+  if (!fresh || itemToReserve.value?.id !== item.id) {
+    return undefined
+  }
+  itemToReserve.value = fresh
+  reserveGone.value = !canStillReserve(fresh, checkReservation(fresh.id))
+  return fresh
+}
 
 const processItemReservation = async (item: WishlistItem, add?: boolean) => {
   const source = items.value.find((i) => i.id === item.id) ?? item
   if (add) {
     closeDetails()
+    reserveGone.value = false
+    reserveChanged.value = false
     itemToReserve.value = source
+    reserveChecking.value = true
+    await recheckReserveItem(source)
+    reserveChecking.value = false
     return
   }
   if (
@@ -356,25 +424,73 @@ const processItemReservation = async (item: WishlistItem, add?: boolean) => {
   ) {
     if (await removeItemReservation(source)) {
       toast.success(t('toast.unreserved'))
+    } else {
+      // Already cancelled elsewhere, or changed: show how it is now
+      await refreshReservationItem(source)
     }
   }
 }
 
 // Full-screen "done" step after reserving
 const reservedItem = ref<WishlistItem | undefined>()
-const confirmReservation = async (data: { reserve_message?: string }) => {
+const confirmReservation = async (data: {
+  reserve_message?: string
+  quantity?: number
+  amount?: number
+}) => {
   const item = itemToReserve.value
   if (!item) {
     return
   }
   reserving.value = true
-  const ok = await addItemReservation(item, data)
-  reserving.value = false
+  const ok = await addItemReservation(item, data, true)
   if (ok) {
+    reserving.value = false
     itemToReserve.value = undefined
     reservedItem.value = item
+    return
+  }
+  // Taken or changed meanwhile: the dialog shows the wish as it is now
+  const fresh = await recheckReserveItem(item)
+  reserving.value = false
+  if (!fresh) {
+    toast.error(t('errors.save'))
+  } else if (!reserveGone.value) {
+    reserveChanged.value = true
   }
 }
+
+// Back to a tab left open for a while: read the list again, so nobody acts
+// on what others changed meanwhile
+let hiddenAt = 0
+const onVisibility = () => {
+  if (document.visibilityState === 'hidden') {
+    hiddenAt = Date.now()
+  } else if (hiddenAt && Date.now() - hiddenAt > 30_000) {
+    hiddenAt = 0
+    getWishlist(true, true)
+    syncReservations()
+    reloadShares()
+  }
+}
+onMounted(() => document.addEventListener('visibilitychange', onVisibility))
+onBeforeUnmount(() =>
+  document.removeEventListener('visibilitychange', onVisibility),
+)
+
+// The details popup shows the wish as it is now
+watch(
+  () => route.query.item,
+  (id) => {
+    const item =
+      typeof id === 'string' && !hideShares.value
+        ? items.value.find((i) => i.id === id)
+        : undefined
+    if (import.meta.client && item && !item.completed) {
+      refreshReservationItem(item)
+    }
+  },
+)
 
 const cancelJustReserved = async () => {
   const item = reservedItem.value
@@ -500,11 +616,11 @@ definePageMeta({
     <div v-else-if="!loaded && !wishlist">
       <NuxtLink
         v-if="user"
-        to="/my"
+        :to="backLink.to"
         class="inline-flex items-center gap-1.5 mb-4 font-bold hover:text-accent"
       >
         <Icon name="ic:round-arrow-back" size="20" />
-        {{ $t('nav.wishlists') }}
+        {{ $t(backLink.label) }}
       </NuxtLink>
       <WishlistHeroSkeleton />
       <!-- Tag tabs: the real row is pt-1 pb-2 around 44px chips -->
@@ -533,11 +649,11 @@ definePageMeta({
              during loading too and the header doesn't jump -->
         <NuxtLink
           v-if="user"
-          to="/my"
+          :to="backLink.to"
           class="inline-flex items-center gap-1.5 mb-4 font-bold hover:text-accent"
         >
           <Icon name="ic:round-arrow-back" size="20" />
-          {{ $t('nav.wishlists') }}
+          {{ $t(backLink.label) }}
         </NuxtLink>
         <section
           :class="[
@@ -779,6 +895,7 @@ definePageMeta({
         :index="colorIndex(detailsItem)"
         :open="Boolean(detailsItem)"
         :actions="canEdit"
+        :hide-shares="hideShares"
         @close="closeDetails()"
         @edit="openItemEdit(detailsItem)"
         @reserve="processItemReservation(detailsItem, $event)"
@@ -834,6 +951,9 @@ definePageMeta({
         :item="itemToReserve"
         :index="itemToReserve ? colorIndex(itemToReserve) : 0"
         :loading="reserving"
+        :checking="reserveChecking"
+        :gone="reserveGone"
+        :changed="reserveChanged"
         @close="itemToReserve = undefined"
         @confirm="confirmReservation($event)"
       />

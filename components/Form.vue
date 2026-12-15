@@ -48,7 +48,7 @@ const allFields = computed(() =>
       error: Boolean(errors.value[name]),
       errorMessage: errors.value[name],
     }))
-    .filter((field) => field.name),
+    .filter((field) => field.name && !('skip' in field && field.skip)),
 )
 // Fields listed in `more` go under a collapsible "More details" section
 const fields = computed(() =>
@@ -192,12 +192,8 @@ defineExpose({
         type="submit"
         class="w-full"
         :disabled="!ready || submitting || disabled"
+        :loading="submitting"
       >
-        <Icon
-          v-if="submitting"
-          name="ic:baseline-autorenew"
-          class="animate-spin"
-        />
         {{ $t(buttonLabel) }}
       </Action>
     </ModalFooter>

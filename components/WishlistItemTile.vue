@@ -37,6 +37,26 @@ const taken = computed(
 )
 const dimmed = computed(() => Boolean(props.item.completed) || taken.value)
 
+// Wishes with several gifts (utils/itemShares.ts)
+const kind = computed(() => giftKind(props.item))
+const shares = computed(() => takesShares(props.item))
+// One part per guest, as with a one-gift wish: to change it, cancel and
+// reserve again
+const canReserve = computed(() => !props.item.reserve && !reservedByMe.value)
+const reserveLabel = computed(() =>
+  kind.value === 'group' ? 'shares.join' : 'global.reserve',
+)
+const unreserveLabel = computed(() =>
+  kind.value === 'group' ? 'shares.leave' : 'global.unreserve',
+)
+const takenLabel = computed(() =>
+  shares.value
+    ? kind.value === 'group'
+      ? 'shares.fullGroup'
+      : 'shares.fullMany'
+    : 'item.reservedByOther',
+)
+
 const menuItems = computed<ActionMenuItem[]>(() =>
   [
     {
@@ -52,9 +72,9 @@ const menuItems = computed<ActionMenuItem[]>(() =>
       handler: () => emit('complete', !props.item.completed),
     },
     {
-      label: t('global.unreserve'),
+      label: t(shares.value ? 'shares.clearAll' : 'global.unreserve'),
       icon: 'ic:baseline-undo',
-      hidden: !props.item.reserve,
+      hidden: !props.item.reserve && !props.item.reserved_quantity,
       handler: () => emit('reserve', false),
     },
     {
@@ -118,7 +138,7 @@ const menuItems = computed<ActionMenuItem[]>(() =>
         <span
           class="px-3 py-1.5 bg-paper border-2 border-ink rounded-full text-xs sm:text-sm font-extrabold text-center"
         >
-          {{ $t('item.reservedByOther') }}
+          {{ $t(takenLabel) }}
         </span>
       </div>
       <WishlistItemStatus
@@ -163,16 +183,22 @@ const menuItems = computed<ActionMenuItem[]>(() =>
       >
         {{ price }}
       </p>
+      <WishlistItemShares
+        v-if="shares && !taken && !item.completed"
+        :item="item"
+        :progress="!actions || Boolean(item.reserved_quantity)"
+        class="mt-1.5"
+      />
       <div v-if="!preview && !taken" class="mt-auto pt-2.5 sm:pt-3 flex gap-2">
         <template v-if="!actions && !item.completed">
           <Action
-            v-if="!item.reserve"
+            v-if="canReserve"
             button
             small
             class="flex-1 min-w-0 !px-2 max-sm:!text-[13px]"
             @click="$emit('reserve', true)"
           >
-            {{ $t('global.reserve') }}
+            {{ $t(reserveLabel) }}
           </Action>
           <Action
             v-else-if="reservedByMe"
@@ -182,7 +208,7 @@ const menuItems = computed<ActionMenuItem[]>(() =>
             class="flex-1 min-w-0 !px-2 max-sm:!text-[13px]"
             @click="$emit('reserve', false)"
           >
-            {{ $t('global.unreserve') }}
+            {{ $t(unreserveLabel) }}
           </Action>
         </template>
         <Action

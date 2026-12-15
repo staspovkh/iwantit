@@ -44,6 +44,8 @@ export interface InputTemplate {
   inputSize?: 'small' | 'medium' | 'tiny'
   // Takes half a row in a form, next to another half field
   half?: boolean
+  // Left out of the form for now (e.g. depends on another field)
+  skip?: boolean
 }
 
 export interface InputText extends InputTemplate {

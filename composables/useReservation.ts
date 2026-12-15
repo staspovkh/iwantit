@@ -1,4 +1,5 @@
 import type { WishlistItem } from '~/types/entities'
+import type { ItemShare, MyShare } from '~/utils/itemShares'
 
 export function useReservation() {
   const { user, guestId, clearGuestId } = useUser()
@@ -9,12 +10,83 @@ export function useReservation() {
     watch: 'shallow',
   })
   const loading = ref(false)
+  // The caller's shares in wishes with several gifts (pieces, money)
+  const myShares = useState<MyShare[]>('myShares', () => [])
+  // Everyone's shares in the open list, for the details popup
+  const listShares = useState<ItemShare[]>('listShares', () => [])
+  const listSharesFor = useState<string | undefined>('listSharesFor')
+
+  const myShare = (id: string) =>
+    myShares.value.find((share) => share.item === id)
+
+  const loadShares = async (wishlistId?: string) => {
+    listSharesFor.value = wishlistId
+    if (!wishlistId) {
+      listShares.value = []
+      return
+    }
+    try {
+      const { ok, payload } = await $fetch(`/api/reservation/shares`, {
+        method: 'POST',
+        body: { wishlist: wishlistId },
+      })
+      if (ok && listSharesFor.value === wishlistId) {
+        listShares.value = payload
+      }
+    } catch {
+      // The popup just shows no names
+    }
+  }
+  const reloadShares = () => loadShares(listSharesFor.value)
+
+  // The wish as it is now and who took a part of it, read before a guest
+  // reserves (it may have been taken while the page was open)
+  const refreshItem = async (id: string) => {
+    try {
+      const { ok, item, shares } = await $fetch(`/api/reservation/item`, {
+        method: 'POST',
+        body: { id },
+      })
+      if (!ok || !item) {
+        return undefined
+      }
+      listShares.value = [
+        ...listShares.value.filter((share) => share.item !== id),
+        ...shares,
+      ]
+      return item as Partial<WishlistItem>
+    } catch {
+      return undefined
+    }
+  }
+
+  const sharesOf = (id: string) =>
+    listShares.value.filter((share) => share.item === id)
+
+  // The database knows whose reservations are whose: the user id for the
+  // signed-in, the guestId cookie for guests
+  const sync = async () => {
+    try {
+      const { ok, payload, shares } = await $fetch(`/api/reservation/mine`, {
+        method: 'POST',
+      })
+      if (ok) {
+        reservations.value = payload
+        myShares.value = shares ?? []
+      }
+    } catch {
+      // Keep the list from the cookie
+    }
+  }
 
   const addReservation = async (
     id: string,
     data: {
       reserve_message?: string
+      quantity?: number
+      amount?: number
     },
+    quiet?: boolean,
   ) => {
     let result
     loading.value = true
@@ -32,11 +104,16 @@ export function useReservation() {
     } catch {
       /* handled below */
     }
-    if (!result) {
+    if (!result && !quiet) {
       toast.error(t('errors.save'))
     }
     if (result) {
-      reservations.value = [...reservations.value, id]
+      if (!reservations.value.includes(id)) {
+        reservations.value = [...reservations.value, id]
+      }
+      if (takesShares(result)) {
+        await Promise.all([sync(), reloadShares()])
+      }
     }
     loading.value = false
     return result
@@ -65,6 +142,10 @@ export function useReservation() {
       reservations.value = reservations.value.filter(
         (reservation) => reservation !== id,
       )
+      myShares.value = myShares.value.filter((share) => share.item !== id)
+      if (takesShares(result)) {
+        await reloadShares()
+      }
     }
     loading.value = false
     return result
@@ -76,21 +157,7 @@ export function useReservation() {
 
   const clearReservations = () => {
     reservations.value = []
-  }
-
-  // The database knows whose reservations are whose: the user id for the
-  // signed-in, the guestId cookie for guests
-  const sync = async () => {
-    try {
-      const { ok, payload } = await $fetch(`/api/reservation/mine`, {
-        method: 'POST',
-      })
-      if (ok) {
-        reservations.value = payload
-      }
-    } catch {
-      // Keep the list from the cookie
-    }
+    myShares.value = []
   }
 
   // A guest who signs in keeps their reservations: they move to the account
@@ -133,5 +200,11 @@ export function useReservation() {
     removeReservation,
     checkReservation,
     clearReservations,
+    myShare,
+    loadShares,
+    reloadShares,
+    refreshItem,
+    sharesOf,
+    sync,
   }
 }

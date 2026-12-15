@@ -6,6 +6,8 @@ defineEmits<{ close: []; cancel: [] }>()
 const props = defineProps<{ item?: WishlistItem }>()
 
 const { user } = useUser()
+// Texts by the kind of wish: reserve.done.*, reserve.many.done*, ...
+const kind = computed(() => giftKind(props.item))
 useScrollLock(computed(() => Boolean(props.item)))
 
 const backRef = ref<{ $el: HTMLElement }>()
@@ -47,7 +49,12 @@ watch(
         {{ $t('reserve.done.title') }}
       </h2>
       <p class="mt-3 text-lg/7 font-medium text-white/90">
-        {{ $t('reserve.done.text', { name: item.name }) }}
+        {{
+          $t(
+            kind === 'one' ? 'reserve.done.text' : `reserve.${kind}.doneText`,
+            { name: item.name },
+          )
+        }}
       </p>
       <div
         v-if="!user"
@@ -73,7 +80,7 @@ watch(
         class="mt-5 font-bold underline underline-offset-4 cursor-pointer hover:text-sun"
         @click="$emit('cancel')"
       >
-        {{ $t('global.unreserve') }}
+        {{ $t(kind === 'group' ? 'shares.leave' : 'global.unreserve') }}
       </button>
     </div>
   </section>

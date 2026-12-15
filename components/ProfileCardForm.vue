@@ -309,12 +309,8 @@ const headingClass = 'mb-4 font-display font-bold text-xl'
         type="submit"
         class="w-full"
         :disabled="submitting || (!own && !values.name) || !meta.valid"
+        :loading="submitting"
       >
-        <Icon
-          v-if="submitting"
-          name="ic:baseline-autorenew"
-          class="animate-spin"
-        />
         {{ $t('global.save') }}
       </Action>
     </ModalFooter>

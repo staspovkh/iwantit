@@ -7,6 +7,8 @@ const props = defineProps<{
   small?: boolean
   // Other button colours from the «Свято» palette
   variant?: 'sun' | 'danger' | 'icon'
+  // A spinner in the middle; the label stays, invisible, so the width holds
+  loading?: boolean
 }>()
 const componentName = computed(() => {
   return props.to ? resolveComponent('NuxtLink') : 'button'
@@ -35,6 +37,7 @@ const isExternal = computed(
       buttonClass,
       {
         'btn-sm': button && small && variant !== 'icon',
+        relative: loading,
         'cursor-pointer flex items-center gap-2 transition-colors': !isButton,
         'hover:text-accent disabled:opacity-30 disabled:pointer-events-none':
           !isButton,
@@ -43,8 +46,18 @@ const isExternal = computed(
     :target="isExternal ? '_blank' : undefined"
     :rel="isExternal ? 'noopener noreferrer' : undefined"
     :type="$attrs.type ?? (to ? undefined : 'button')"
+    :aria-busy="loading || undefined"
   >
-    <Icon v-if="icon" :name="icon" />
-    <slot />
+    <!-- display: contents keeps the children in the button's own flex row -->
+    <span :class="['contents', { invisible: loading }]">
+      <Icon v-if="icon" :name="icon" />
+      <slot />
+    </span>
+    <span
+      v-if="loading"
+      class="absolute inset-0 flex items-center justify-center"
+    >
+      <Icon name="ic:baseline-autorenew" class="animate-spin" />
+    </span>
   </component>
 </template>
