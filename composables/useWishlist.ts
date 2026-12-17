@@ -22,7 +22,6 @@ export function useWishlist(wishlistIdOrSlug: string) {
     () => null,
   )
   const wishlistLoading = ref(false)
-  const { t } = useI18n()
 
   // Resolves to whether the list exists and the viewer may see it.
   // `silent` refreshes in the background without the loading state
@@ -107,43 +106,6 @@ export function useWishlist(wishlistIdOrSlug: string) {
     return ok
   }
 
-  const categoryId = ref<string | undefined>()
-  const categories = computed(() =>
-    [
-      {
-        id: undefined,
-        name: t('wishlist.all'),
-      },
-      ...(wishlist.value?.tag
-        ?.filter((tag) =>
-          wishlistItems.value.some((item) =>
-            item.tag?.some((tagName) => tagName === tag.name),
-          ),
-        )
-        .map((tag) => ({
-          id: tag.id,
-          name: tag.name ?? '',
-        })) ?? []),
-    ].map((category) => ({
-      ...category,
-      selected: category.id === categoryId.value,
-    })),
-  )
-  const items = computed(() => {
-    if (!categoryId.value) {
-      return wishlistItems.value
-    }
-    const categoryName = wishlist.value?.tag?.find(
-      (tag) => tag.id === categoryId.value,
-    )?.name
-    return wishlistItems.value.filter((item) =>
-      item.tag?.find((tagName) => tagName === categoryName),
-    )
-  })
-  const selectCategory = (id?: string) => {
-    categoryId.value = id
-  }
-
   const addItemReservation = async (
     item: WishlistItem,
     data: {
@@ -194,8 +156,7 @@ export function useWishlist(wishlistIdOrSlug: string) {
   return {
     loading,
     wishlist,
-    categories,
-    items,
+    items: wishlistItems,
     getWishlist,
     addItem,
     removeItem,
@@ -204,7 +165,5 @@ export function useWishlist(wishlistIdOrSlug: string) {
     refreshReservationItem,
     processItemCompletion,
     sortItems,
-    selectCategory,
-    categoryId: computed(() => categoryId.value),
   }
 }

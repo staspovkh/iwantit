@@ -97,5 +97,7 @@ export type ActionMenuItem = {
   icon?: string
   danger?: boolean
   hidden?: boolean
+  // A choice of one (e.g. list order): a tick marks the current one
+  checked?: boolean
   handler: () => void
 }

@@ -34,7 +34,6 @@ if (!listState.value && seoWishlist.value) {
 const {
   loading: wishlistLoading,
   wishlist,
-  categories,
   items,
   getWishlist,
   addItem,
@@ -44,8 +43,6 @@ const {
   refreshReservationItem,
   processItemCompletion,
   sortItems,
-  selectCategory,
-  categoryId,
 } = useWishlist(wishlistId)
 const { loading: wishlistsLoading, addWishlist } = useWishlists()
 
@@ -174,14 +171,25 @@ const withoutReservation = (item: WishlistItem): WishlistItem => ({
   reserved_amount: null,
 })
 
-// Free wishes first, then reserved (for guests), received ones last
+// What the viewer may see of each wish (owners keep the surprise)
+const shownItems = computed(() =>
+  (items.value ?? []).map((item) =>
+    canEdit.value && !showReservations.value ? withoutReservation(item) : item,
+  ),
+)
+
+// Tags, wish level, «only free» (guests) and the order, kept in the address
+const filters = useWishlistFilters({
+  items: shownItems,
+  tags: computed(() => wishlist.value?.tag),
+  guest: computed(() => !canEdit.value),
+})
+
+// Free wishes first, then reserved (for guests), received ones last; the
+// chosen order applies within each group
 const visibleItems = computed(() =>
-  (items.value ?? [])
-    .map((item) =>
-      canEdit.value && !showReservations.value
-        ? withoutReservation(item)
-        : item,
-    )
+  filters
+    .apply(shownItems.value)
     .map((item, index) => ({ item, index }))
     .sort(
       (a, b) => statusRank(a.item) - statusRank(b.item) || a.index - b.index,
@@ -209,13 +217,6 @@ watch(
   },
   { immediate: true },
 )
-const countTagged = (tagId: string) =>
-  allItems.value.filter((item) => item.tag?.includes(tagId)).length
-const categoryCounts = computed(() =>
-  categories.value.map((category) =>
-    category.id ? countTagged(category.id) : allItems.value.length,
-  ),
-)
 const reservedCount = computed(
   () => allItems.value.filter((item) => item.reserve && !item.completed).length,
 )
@@ -224,30 +225,6 @@ const colorIndex = (item: WishlistItem) =>
     visibleItems.value.findIndex((visible) => visible.id === item.id),
     0,
   )
-
-const selectedCategoryIndex = computed(() =>
-  Math.max(
-    categories.value.findIndex((category) => category.id === categoryId.value),
-    0,
-  ),
-)
-
-const onSelectCategory = (index: number) => {
-  const category = categories.value[index]
-  selectCategory(category?.id)
-  router.replace({
-    query: { ...route.query, tag: category?.id ? category.name : undefined },
-  })
-}
-
-const applyTagFromQuery = () => {
-  const tagName = route.query.tag
-  if (typeof tagName === 'string') {
-    selectCategory(
-      categories.value.find((category) => category.name === tagName)?.id,
-    )
-  }
-}
 
 onMounted(async () => {
   // A list cached from an earlier visit shows at once and is then refreshed
@@ -258,8 +235,11 @@ onMounted(async () => {
     getWishlist(true, true)
   }
   loaded.value = true
-  applyTagFromQuery()
+  filters.readQuery()
 })
+// The page is kept alive: coming back to it, the address says which
+// filters are on (a plain link to the list shows all of it)
+onActivated(() => filters.readQuery())
 
 // Share
 const shareUrl = computed(() => {
@@ -507,7 +487,8 @@ const sortingItems = ref<WishlistItem[]>([])
 
 const startSorting = () => {
   closeDetails()
-  selectCategory(undefined)
+  filters.reset()
+  filters.setSort('own')
   sortingItems.value = [...(items.value ?? [])]
   sortingMode.value = true
   if (sortingItems.value.length) {
@@ -805,14 +786,10 @@ definePageMeta({
         @done="finishSorting(true)"
         @cancel="finishSorting(false)"
       />
-      <div v-if="categories.length > 1 && !sortingMode" class="mb-6 md:mb-8">
-        <Tabs
-          :names="categories.map((c) => c.name)"
-          :counts="categoryCounts"
-          :selected="selectedCategoryIndex"
-          @click="onSelectCategory($event)"
-        />
-      </div>
+      <WishlistFilters
+        v-if="!sortingMode && allItems.length > 1"
+        :filters="filters"
+      />
       <ul
         v-if="sortingMode"
         ref="sortingEl"
@@ -852,6 +829,14 @@ definePageMeta({
         :text="$t(canEdit ? 'empty.items.text' : 'empty.items.guestText')"
         :action-label="canEdit ? $t('empty.items.action') : undefined"
         @action="openItemEdit()"
+      />
+      <EmptyState
+        v-else-if="!visibleItems.length"
+        icon="ic:outline-sell"
+        :title="$t('filters.empty.title')"
+        :text="$t('filters.empty.text')"
+        :action-label="$t('filters.empty.action')"
+        @action="filters.reset()"
       />
       <div
         v-else

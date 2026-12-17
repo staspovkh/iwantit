@@ -111,13 +111,18 @@ const select = (item: ActionMenuItem) => {
       <li v-for="item in items" :key="item.label" role="none">
         <button
           type="button"
-          role="menuitem"
+          :role="item.checked === undefined ? 'menuitem' : 'menuitemradio'"
+          :aria-checked="item.checked"
           :class="[
             'flex items-center gap-3 w-full px-3 py-2.5 rounded-[12px] text-left cursor-pointer hover:bg-bg',
             { 'text-danger hover:bg-pink/15': item.danger },
           ]"
           @click="select(item)"
         >
+          <template v-if="item.checked !== undefined">
+            <Icon v-if="item.checked" name="ic:round-check" size="20" />
+            <span v-else class="w-5 shrink-0" aria-hidden="true" />
+          </template>
           <Icon v-if="item.icon" :name="item.icon" size="20" />
           {{ item.label }}
         </button>
