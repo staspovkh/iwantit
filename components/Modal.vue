@@ -153,12 +153,9 @@ watch(
       dirty.value = false
       lastFocused = document.activeElement as HTMLElement | null
       document.addEventListener('keydown', onKeydown)
-      nextTick(() => {
-        const field = dialogRef.value?.querySelector<HTMLElement>(
-          'input:not([type="hidden"]), textarea',
-        )
-        ;(field ?? dialogRef.value)?.focus({ preventScroll: true })
-      })
+      // Focus the dialog itself, not the first field: autofocusing an input
+      // pops up the on-screen keyboard on phones
+      nextTick(() => dialogRef.value?.focus({ preventScroll: true }))
     } else {
       document.removeEventListener('keydown', onKeydown)
       lastFocused?.focus?.({ preventScroll: true })
